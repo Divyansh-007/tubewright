@@ -134,17 +134,17 @@
     {
      "who": "senior",
      "say": "नीचे के floor पर लोग आते रहेंगे, और lift वहीं घूमती रहेगी।",
-     "pause": 8,
+     "pause": 3,
      "show": "Neeche log aate rahenge, aur lift wahin ghoomti rahegi."
     },
     {
      "who": "senior",
      "say": "Floor nine वाला इंतज़ार ही करता रह जाएगा।",
-     "pause": 8,
+     "pause": 3,
      "show": "Floor 9 wala intezaar hi karta reh jayega."
     }
    ],
-   "hold": 12
+   "hold": 4
   },
   {
    "type": "steps",
@@ -179,25 +179,25 @@
      "who": "senior",
      "say": "रास्ते में जो ऊपर जाना चाहते हैं, उन सबको लेती है।",
      "speed": 0.95,
-     "pause": 14,
+     "pause": 5,
      "show": "Raaste mein jo upar jaana chahte hain, un sabko leti hai."
     },
     {
      "who": "senior",
      "say": "जब आगे कोई नहीं बचता, तब मुड़ती है।",
      "speed": 0.95,
-     "pause": 14,
+     "pause": 5,
      "show": "Jab aage koi nahi bachta, tab mudti hai."
     },
     {
      "who": "senior",
      "say": "तुम्हें नीचे जाना था, तो तुम्हारी बारी लौटते समय आई।",
      "speed": 0.95,
-     "pause": 14,
+     "pause": 5,
      "show": "Tumhe neeche jaana tha, toh tumhari baari lautte samay aayi."
     }
    ],
-   "hold": 14
+   "hold": 6
   },
   {
    "type": "flow",
@@ -255,17 +255,17 @@
     {
      "who": "senior",
      "say": "दोनों दबाए, तो lift ऊपर जाते हुए भी रुकेगी।",
-     "pause": 8,
+     "pause": 3,
      "show": "Dono dabaye, toh lift upar jaate hue bhi rukegi."
     },
     {
      "who": "senior",
      "say": "तुम चढ़ोगे नहीं, और सबका time जाएगा।",
-     "pause": 8,
+     "pause": 3,
      "show": "Tum chadhoge nahi, aur sabka time jayega."
     }
    ],
-   "hold": 12
+   "hold": 4
   },
   {
    "type": "flow",
@@ -315,11 +315,11 @@
     {
      "who": "senior",
      "say": "फिर system एक जैसे floor वालों को, एक ही lift में भेज देता है।",
-     "pause": 10,
+     "pause": 4,
      "show": "Phir system ek jaise floor walon ko, ek hi lift mein bhej deta hai."
     }
    ],
-   "hold": 14
+   "hold": 6
   },
   {
    "type": "punch",
@@ -343,13 +343,13 @@
     {
      "who": "senior",
      "say": "पुरानी hard disk भी data ऐसे ही पढ़ती थी।",
-     "pause": 8,
+     "pause": 3,
      "show": "Purani hard disk bhi data aise hi padhti thi."
     },
     {
      "who": "senior",
      "say": "उस दोस्त को भेजो, जो दोनों button दबाता है!",
-     "pause": 8,
+     "pause": 3,
      "show": "Us dost ko bhejo, jo dono button dabata hai!"
     }
    ],

@@ -2,14 +2,14 @@
 import {KitError} from './paths.mjs';
 
 export const FPS = 30;
-const GAP = 4;
+const GAP = 2, START = 2, END = 2; // Frames between lines, and at the start and end of a scene. Longer gaps feel like dead air.
 
 // spoken: one {file, sec} per voice line, in order.
 export const applyTiming = (source, spoken) => {
   const video = structuredClone(source);
   let n = 0;
   video.scenes.forEach((s, i) => {
-    let t = 4;
+    let t = START;
     s.voice = (s.voice ?? []).map((l) => {
       const {file, sec} = spoken[n++];
       const at = t + (l.pause ?? 0), len = Math.ceil(sec * FPS);
@@ -32,7 +32,7 @@ export const applyTiming = (source, spoken) => {
     s.seconds ??= {chapter: 2.5, end: 12}[s.type];
     if (!s.voice.length && !s.frames && !s.seconds) throw new KitError(`Scene ${i + 1} needs "voice" lines or a length in "seconds".`);
     // The scene lasts as long as the voice, or "seconds" if that is longer.
-    s.frames ??= Math.max(s.voice.length ? t + (s.hold ?? 6) : 0, Math.round((s.seconds ?? 0) * FPS));
+    s.frames ??= Math.max(s.voice.length ? t + (s.hold ?? END) : 0, Math.round((s.seconds ?? 0) * FPS));
   });
   return video;
 };
