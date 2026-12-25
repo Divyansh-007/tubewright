@@ -26,6 +26,26 @@ def clean(a, sr):
     a = a * (0.16 / np.sqrt(np.mean(a ** 2)))
     return np.where(np.abs(a) > .7, np.sign(a) * (.7 + .25 * np.tanh((np.abs(a) - .7) / .25)), a)
 
+def tighten(a, sr, inside=True):
+    """Leaves a short breath around a line and, in the computer voice, shortens long pauses inside it."""
+    step = int(.01 * sr)
+    loudness = np.sqrt((a[:len(a) // step * step].reshape(-1, step) ** 2).mean(axis=1))
+    edge = np.where(loudness > .008)[0]
+    a = a[max(0, edge[0] - 4) * step: (edge[-1] + 5) * step]
+    if not inside: return a
+    loudness = np.sqrt((a[:len(a) // step * step].reshape(-1, step) ** 2).mean(axis=1))
+    loud = np.where(loudness > .025)[0]
+    parts, start, half, fade = [], 0, 9 * step, np.linspace(0, 1, step, dtype=np.float32)
+    for end, begin in zip(loud, loud[1:]):
+        if begin - end <= 21: continue
+        left, right = a[start: (end + 1) * step + half].copy(), (begin * step) - half
+        left[-step:] *= fade[::-1]
+        parts.append(left)
+        a = a.copy()
+        a[right: right + step] *= fade
+        start = right
+    return np.concatenate([*parts, a[start:]])
+
 def tempo(a, sr, speed):
     """Speeds a line up without changing its pitch. The model itself drops syllables from short lines when asked to speak fast."""
     if speed == 1: return a
@@ -73,6 +93,12 @@ def main():
                 a = tempo(a, sr, l["speed"])
             sf.write(path + ".tmp", clean(a, sr), sr, format="WAV")
             os.replace(path + ".tmp", path)
+        tight = path[:-4] + "-tight.wav"
+        if not os.path.exists(tight):
+            a, sr = sf.read(path, dtype="float32")
+            sf.write(tight + ".tmp", tighten(a, sr, not l.get("audio")), sr, format="WAV")
+            os.replace(tight + ".tmp", tight)
+        path = tight
         i = sf.info(path)
         out.append({"file": path, "sec": i.frames / i.samplerate})
     print(json.dumps(out))

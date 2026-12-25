@@ -36,13 +36,13 @@
      "who": "junior",
      "say": "और जो नहीं भेजा?",
      "show": "Aur jo nahi bheja?",
-     "pause": 6
+     "pause": 2
     },
     {
      "who": "senior",
      "say": "PUT उसे हटा सकता है, PATCH नहीं छूता।",
      "show": "PUT use hata sakta hai, PATCH nahi chhuta.",
-     "pause": 6
+     "pause": 2
     }
    ],
    "hold": 24

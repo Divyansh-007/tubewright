@@ -133,7 +133,7 @@
      "show": "Lekin cache mein purana hi tha."
     }
    ],
-   "hold": 12
+   "hold": 4
   },
   {
    "type": "flow",
@@ -211,18 +211,18 @@
      "who": "senior",
      "say": "अब app पूछेगा, तो cache खाली मिलेगा।",
      "speed": 0.95,
-     "pause": 14,
+     "pause": 5,
      "show": "Ab app poochega, toh cache khaali milega."
     },
     {
      "who": "senior",
      "say": "और server नया price देगा।",
      "speed": 0.95,
-     "pause": 14,
+     "pause": 5,
      "show": "Aur server naya price dega."
     }
    ],
-   "hold": 20
+   "hold": 8
   },
   {
    "type": "punch",
@@ -245,13 +245,13 @@
     {
      "who": "senior",
      "say": "Data बदला, तो cache भी हटाओ।",
-     "pause": 8,
+     "pause": 3,
      "show": "Data badla, toh cache bhi hatao."
     },
     {
      "who": "senior",
      "say": "Save कर लो, काम आएगा।",
-     "pause": 8,
+     "pause": 3,
      "show": "Save kar lo, kaam aayega."
     }
    ],

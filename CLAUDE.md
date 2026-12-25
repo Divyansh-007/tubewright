@@ -44,7 +44,9 @@ Shapes that work:
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
 - `show` is the caption in Roman letters. It is also written to the `.srt` file, so give every line one. It stays off the screen when the scene already shows the same words.
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
-- Give explanations room. In the scene that shows the fix, use `speed: 0.95` and `pause: 14` so each step lands before the next one.
+- Keep it moving: viewers complained about silence between lines. Lines are already about 0.2 s apart, so leave `pause` out of conversation. Before a new step, a reveal or a joke use 2 to 5. Give the last scene `hold: 16`.
+- Give explanations room with `speed: 0.95`, not with silence.
+- The voice records a slightly different take on every machine. Before re-rendering an approved video elsewhere, copy its `.tube/voice/` files too.
 - Short lines blur first when sped up. Keep them at `speed: 1` or lower, and listen to them.
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
