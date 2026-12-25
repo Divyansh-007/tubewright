@@ -11,6 +11,9 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `steps`, cartoon and notebook: title, items {at, text, tone}. Up to 5, or 6 when wide.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
 - `compare`, notebook only when upright: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
+- `inside`, wide cartoon only: icon (a prop), title, up to 5 items {at, text, tone}. `good` gets a tick and `bad` a cross, for what is not in there.
+- `timeline`, wide cartoon only: title, slots ([from, to] in hours, 0 to 24), slotsAt, lit {at, hour}, pins {at, hour, text, tone, below}.
+- `netting`, wide cartoon only: title, left, right, hub (RBI), up to 3 items {at, from: 0 or 1, amount}, netAt, moveAt, notes {at, text}. It works out the sums itself.
 - `clip`: your own video or picture. file (from the script's folder), start (seconds), title, labels {at, text, tone}, fit (`full` or `card`), volume of its own sound.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`, upright only: someone logs in with airplane mode on. code, codeAt, loginAt, app.
@@ -32,6 +35,7 @@ Shapes that work:
 - Upright styles are in `src/styles/`, wide ones in `src/wide/`. Both are listed in `src/draw.js`. Text sizes come from `fit`, so check long text with `stills`.
 - A cartoon flow draws each node as a prop, guessed from its name. Override with `icons`: any name in `props`. A message with `coin: true` sends money, so use it only where money really moves.
 - The notebook style shows the `headline` on every talk, flow and compare scene, unless the scene has its own. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead.
+- In a wide cartoon, whoever is speaking stands on the left. `who` on a scene keeps one person there.
 - People and props are in `src/styles/cartoon-parts.js`, places in `src/styles/places.js`. Add new ones there so every video can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 

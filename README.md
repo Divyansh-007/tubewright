@@ -142,7 +142,7 @@ These settings go at the top of the file, beside `scenes`:
 | Shape | Upright, 1080x1920 | Wide, 1920x1080 |
 | Longest | 3 minutes, YouTube's limit for Shorts | 20 minutes |
 | Styles | All five | `cartoon` and `notebook` |
-| Only here | The `plane` and `call` stories | `chapter` and `end` scenes, four places in a flow |
+| Only here | The `plane` and `call` stories | `chapter`, `end`, `inside`, `timeline` and `netting` scenes, four places in a flow |
 
 ![Eight scenes from the wide example](docs/wide.jpg)
 
@@ -155,6 +155,9 @@ These settings go at the top of the file, beside `scenes`:
 | `flow` | Messages travel between two to four things, such as an app and a bank | `nodes`, `messages`, `notes`, `counter` |
 | `steps` | A numbered list that fills in. Cartoon and notebook | `title`, `items` |
 | `compare` | Two things side by side, one row at a time. Upright, notebook only | `left`, `right`, `rows` |
+| `inside` | One thing opened up: a big prop, and what is and isn't in it. Wide cartoon only | `icon`, `title`, `items` |
+| `timeline` | A day as one strip, cut into slots, with pins on the hours that matter. Wide cartoon only | `title`, `slots`, `lit`, `pins` |
+| `netting` | Two banks owe each other, the debts cancel, and only the difference moves. Wide cartoon only | `title`, `left`, `right`, `items`, `netAt`, `moveAt` |
 | `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
 | `clip` | Your own video or picture, with words on top | `file`, `start`, `title`, `labels` |
 | `skit` | A short acted story. Cartoon only | `set`, and the fields below |
@@ -162,6 +165,8 @@ These settings go at the top of the file, beside `scenes`:
 | `end` | Closing words, with empty frames for YouTube's end screen. Wide only | `line`, `next`, `cta` |
 
 ![A cartoon Short: eight scenes about a lift](docs/short.jpg)
+
+![Three scenes for wide videos: what is inside a QR code, ten settlement slots in a day, and two banks that owe each other money](docs/explain.jpg)
 
 A skit happens in one of three places:
 

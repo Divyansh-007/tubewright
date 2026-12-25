@@ -129,6 +129,23 @@ for (const style of wideStyles) test(`the longer Short draws in the ${style} sty
   assert.deepEqual(checkTiming(time(v)), []);
   drawsAll(time(v));
 });
+test('the three explaining scenes draw, and mistakes in them are named', () => {
+  const voice = [{who: 'senior', say: 'a'}, {who: 'junior', say: 'b'}, {who: 'senior', say: 'c'}];
+  const v = {format: 'wide', scenes: [
+    {type: 'inside', icon: 'qr', title: 'a', items: [{at: 'v0', text: 'x'}, {at: 'v1', text: 'y', tone: 'bad'}, {at: 'v2', text: 'z', tone: 'good'}], voice},
+    {type: 'timeline', title: 'a', slots: [[0, 5], [5, 24]], lit: [{at: 'v0', hour: 6}], pins: [{at: 'v0', hour: 24, text: 'x'}, {at: 'v1', hour: 0, text: 'y', below: true}], voice},
+    {type: 'netting', title: 'a', left: 'A', right: 'B', items: [{at: 'v0', from: 0, amount: 7}, {at: 'v1', from: 1, amount: 10}], netAt: 'v1+20', moveAt: 'v2', voice, hold: 60}]};
+  assert.deepEqual(checkScript(v), []);
+  const timed = time(v);
+  assert.deepEqual(checkTiming(timed), []);
+  drawsAll(timed);
+  assert.match(drawFrame(timed, totalFrames(timed) - 1), /BAS ₹3 CHALE/);
+  assert.match(checkScript({...v, style: 'notebook'}).join(), /cartoon style/);
+  const bad = structuredClone(v);
+  bad.scenes[1].slots = [[5, 3]];
+  bad.scenes[2].items[0].from = 4;
+  assert.match(checkScript(bad).join(), /slots are.*needs "from"/);
+});
 test('every place and prop draws, upright and wide', () => {
   for (const place of placeNames) for (const name of ['lift', 'upi-andar']) drawsAll(time({...read(name), place, scenes: read(name).scenes.map((s) => ({...s, place}))}), 40);
   for (const icon of Object.keys(props)) for (const format of ['short', 'wide']) assert.doesNotMatch(drawThumb({format, thumbnail: {text: 'a', accent: 'b', icon}}), /NaN|undefined|Infinity/, icon);
