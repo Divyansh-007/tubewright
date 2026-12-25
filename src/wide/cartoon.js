@@ -9,8 +9,9 @@ const page = (inner) => sheet(inner).replace('width="1080" height="1920"', 'widt
 const back = (s, f, usual, dim = .3, g = 860) => `${place(s.place ?? usual, f, {g})}<rect width="1920" height="1080" fill="#120a2c" opacity="${dim}"/>`;
 // Subtitles, low in the middle and clear of YouTube's own controls.
 export const caption = (s, f, x = 960) => { const t = captionNow(s, f); return t ? words(t, {x, y: 972, w: 1300, h: 130, max: 62, stroke: 18}) : ''; };
+// Whoever is speaking stands there, unless the scene names someone.
 const presenter = (s, f, o = {}) => {
-  const who = s.who ?? guide(s), talk = says(s, f, who), R = key(f, [[0, [150, 180]], [10, [200, -80]]]);
+  const who = s.who ?? last(s.voice ?? [], f)?.who ?? guide(s), talk = says(s, f, who), R = key(f, [[0, [150, 180]], [10, [200, -80]]]);
   return person(f, {who, x: 270, y: 780, s: 1.12, turn: .5, right: [R[0] + Math.sin(f / 8) * 10 * talk, R[1] + Math.sin(f / 6) * 14 * talk], bendR: 50, left: [-130, 230], talk, brow: talk ? .3 : 0, ...o});
 };
 
@@ -66,6 +67,37 @@ const compare = (s, f) => {
     ${s.rows.map((r, i) => { const y = 290 + i * rh; return f < r.at ? '' : `<g opacity="${ramp(f, r.at, 6)}">${words(r.label, {x: 480, y: y + (rh - 18) / 2, w: 640, h: rh - 34, max: 72})}${cell(840, r.left, r.leftTone, y)}${cell(1320, r.right, r.rightTone, y)}</g>`; }).join('')}${caption(s, f)}`);
 };
 
+// One thing, opened up: a big prop on the left and what is inside it on the right.
+const inside = (s, f) => {
+  const n = s.items.length, rh = Math.min(150, 660 / n), top = 190 + (660 - n * rh) / 2, now = s.items.findLastIndex((i) => f >= i.at), mark = {good: 'M-20 2 L-5 18 L22 -16', bad: 'M-17 -17 L17 17 M17 -17 L-17 17'};
+  return page(`${back(s, f, 'office', .45, 800)}${words(s.title, {x: 1190, y: 100, w: 1300, h: 130, max: 100, color: C.yellow, stroke: 22})}
+    ${s.items.map((it, i) => f < it.at ? '' : line(`M850 560 C930 560 900 ${top + (i + .5) * rh - 9} 985 ${top + (i + .5) * rh - 9}`, i === now ? C.yellow : '#fff', 7).replace('/>', ' stroke-dasharray="4 20"/>')).join('')}
+    <ellipse cx="735" cy="806" rx="210" ry="26" fill="#000" opacity=".35"/>${at(735, 800, (props[s.icon] ?? props.box)(f), 1.45 * pop(f, -8) + (f >= (s.items[now]?.at ?? 1e6) ? .05 * Math.sin(clamp((f - s.items[now].at) / 12) * Math.PI) : 0))}
+    ${s.items.map((it, i) => { const h = rh - 18, sign = mark[it.tone]; return f < it.at ? '' : board(990, top + i * rh, 860, h, it.tone ? tone(it.tone) : i === now ? C.yellow : '#fff3da', `${sign ? at(74, h / 2, `<circle r="38" fill="${O}"/>${line(sign, '#fff', 11)}`) : ''}${words(it.text, {x: sign ? 482 : 430, y: h / 2, w: sign ? 700 : 790, h: h - 16, max: 76, color: O, stroke: 0})}`, pop(f, it.at)); }).join('')}${presenter(s, f)}${caption(s, f, 1170)}`);
+};
+
+// A whole day as one strip, cut into slots, with pins on the hours that matter.
+const hourName = (h) => `${h % 12 || 12} ${h % 24 < 12 ? 'AM' : 'PM'}`;
+const timeline = (s, f) => {
+  const X = (h) => 560 + h * 54, lit = last(s.lit ?? [], f), title = last(s.notes ?? [], f)?.text ?? s.title;
+  return page(`${back(s, f, 'office', .5)}${words(title, {x: 1200, y: 100, w: 1300, h: 130, max: 96, color: C.yellow, stroke: 22})}
+    ${s.slots.map(([a, b], i) => { const on = lit && lit.hour >= a && lit.hour < b, from = (s.slotsAt ?? 0) + i * 4; return f < from ? '' : `${board(X(a) + 4, 470, (b - a) * 54 - 8, 140, on ? C.yellow : i % 2 ? '#cfe6f2' : '#fff3da', words(i + 1, {x: (b - a) * 27 - 4, y: 70, w: (b - a) * 54 - 30, h: 100, max: 74, color: O, stroke: 0}), pop(f, from) * (on ? 1 + .06 * Math.sin(f / 5) : 1))}${words(hourName(a), {x: X(a), y: 650, w: 104, h: 50, max: 38, stroke: 10})}`; }).join('')}
+    ${(s.pins ?? []).map((m) => { const x = X(m.hour), bx = Math.min(1880 - 500, Math.max(540, x - 250)), k = tone(m.tone); return f < m.at ? '' : `${line(m.below ? `M${x} ${m.hour % 1 ? 612 : 680} V740` : `M${x} 468 V330`, O, 20)}${line(m.below ? `M${x} ${m.hour % 1 ? 612 : 680} V740` : `M${x} 468 V330`, k, 9)}${board(bx, m.below ? 730 : 210, 500, 126, k, words(m.text, {x: 250, y: 63, w: 460, h: 112, max: 72, color: O, stroke: 0}), pop(f, m.at))}`; }).join('')}
+    ${presenter(s, f)}${caption(s, f, 1170)}`);
+};
+
+// Two banks owe each other money. The debts cancel out and only the difference moves. The sums are worked out here, so they can't be wrong.
+const netting = (s, f) => {
+  const xs = [740, 1640], base = 560, owe = [0, 1].map((k) => s.items.filter((i) => i.from === k && f >= i.at).reduce((a, i) => a + i.amount, 0)), all = [0, 1].map((k) => s.items.filter((i) => i.from === k).reduce((a, i) => a + i.amount, 0));
+  const net = Math.abs(all[0] - all[1]), payer = all[0] >= all[1] ? 0 : 1, go = s.moveAt, t = clamp((f - go - 14) / 40), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, a = xs[payer], b = xs[1 - payer], landed = f >= go + 54, note = last(s.notes ?? [], f)?.text ?? s.title;
+  const banks = xs.map((x, k) => `<ellipse cx="${x}" cy="${base + 4}" rx="150" ry="20" fill="#000" opacity=".35"/>${at(x, base, props.bank(f), pop(f, k * 4 - 12) * (landed && k !== payer ? 1 + .06 * Math.sin(clamp((f - go - 54) / 12) * Math.PI) : 1))}${board(x - 180, base + 18, 360, 84, '#fff3da', words(k ? s.right : s.left, {x: 180, y: 42, w: 330, h: 76, max: 58, color: O, stroke: 0}))}
+      ${owe[k] && f < go ? board(x - 180, base + 124, 360, 100, C.red, words(`Dene hain ₹${owe[k]}`, {x: 180, y: 50, w: 320, h: 84, max: 62, color: O, stroke: 0}), pop(f, s.items.find((i) => i.from === k).at)) : ''}`).join('');
+  const rows = f >= go ? '' : s.items.map((it, i) => { const d = it.from ? -1 : 1, y = 250 + i * 104; return f < it.at ? '' : at(1190, y, `${line(`M${-250 * d} 0 H${236 * d} m${-30 * d} -26 l${30 * d} 26 l${-30 * d} 26`, O, 24)}${line(`M${-250 * d} 0 H${236 * d} m${-30 * d} -26 l${30 * d} 26 l${-30 * d} 26`, it.from ? '#8fd8ff' : C.yellow, 11)}<rect x="-90" y="-42" width="180" height="84" rx="20" fill="#fff" stroke="${O}" stroke-width="8"/>${words(`₹${it.amount}`, {x: 0, y: 0, w: 160, h: 76, max: 62, color: O, stroke: 0})}`, pop(f, it.at)); }).join('');
+  const hub = f < go ? '' : `${at(1190, base, props.office(f), pop(f, go) * .95)}${board(1190 - 160, base + 18, 320, 84, C.yellow, words(s.hub ?? 'RBI', {x: 160, y: 42, w: 290, h: 76, max: 62, color: O, stroke: 0}))}${line(`M${a} 262 Q1190 170 ${b} 262`, '#fff', 7).replace('/>', ' stroke-dasharray="4 22" opacity=".6"/>')}${landed ? burst(b, 275, f, go + 54, 18) : f < go + 14 ? '' : coin(a + (b - a) * e, 262 - 46 * Math.sin(e * Math.PI), .9, f * .3)}`;
+  const sum = f < s.netAt ? '' : board(1190 - 260, 740, 520, 140, landed ? C.green : C.yellow, words(landed ? `Bas ₹${net} chale` : `₹${Math.max(...all)} - ₹${Math.min(...all)} = ₹${net}`, {x: 260, y: 70, w: 480, h: 124, max: 96, color: O, stroke: 0}), pop(f, landed ? go + 54 : s.netAt));
+  return page(`${back(s, f, 'office', .5, base)}${banks}${rows}${hub}${sum}${presenter(s, f)}${words(note, {x: 1190, y: 84, w: 1340, h: 120, max: 84, color: C.white, stroke: 20})}${caption(s, f, 1170)}`);
+};
+
 const punch = (s, f) => page(`${back(s, f, 'street')}${line('M760 420 V900 M1660 420 V900', O, 40)}${line('M760 420 V900 M1660 420 V900', '#8a5230', 22)}
   ${board(580, 60, 1260, 440, '#1f5c50', `<rect x="22" y="22" width="1216" height="396" rx="16" fill="none" stroke="#2f8f6b" stroke-width="8"/>${words(s.lead, {x: 630, y: 82, w: 1100, h: 80, max: 66, color: '#cfeee0', stroke: 0})}${f < 8 ? '' : words(s.term, {x: 630, y: 262, w: 1130, h: 270, max: 210, color: C.yellow, stroke: 20, pop: .6 + .4 * pop(f, 8, 12)})}`)}
   ${presenter(s, f)}
@@ -93,4 +125,4 @@ const end = (s, f) => page(`${back(s, f, 'street', .35)}${words(s.line, {x: 1190
 export {background, text} from '../styles/cartoon.js';
 export const dim = () => C.white;
 export const handle = `top:26px;left:44px;font-size:38px;-webkit-text-stroke:10px ${O};paint-order:stroke fill;stroke-linejoin:round`;
-export const types = {hook, talk, flow, steps, compare, punch, skit, chapter, end};
+export const types = {hook, talk, flow, steps, compare, inside, timeline, netting, punch, skit, chapter, end};

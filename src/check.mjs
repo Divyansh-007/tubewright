@@ -3,7 +3,7 @@ import {FPS, totalFrames} from './timing.mjs';
 import {placeNames} from './styles/places.js';
 import {props} from './styles/cartoon-parts.js';
 
-const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], steps: ['title', 'items'], clip: ['file'], chapter: ['title'], end: ['line']};
+const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], steps: ['title', 'items'], clip: ['file'], chapter: ['title'], end: ['line'], inside: ['icon', 'title', 'items'], timeline: ['title', 'slots'], netting: ['title', 'left', 'right', 'items', 'netAt', 'moveAt']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
 const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt']};
 export const sceneNames = Object.keys(need);
@@ -11,6 +11,8 @@ export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 export const formatNames = ['short', 'wide'];
 export const wideStyles = ['cartoon', 'notebook'];
+// Scenes that only the wide cartoon style draws.
+export const wideCartoonOnly = ['inside', 'timeline', 'netting'];
 export const moodNames = ['shock', 'happy', 'puzzled'];
 export {placeNames};
 export const people = ['senior', 'junior', 'interviewer', 'vendor', 'mummy'];
@@ -68,6 +70,25 @@ export const checkScript = (video) => {
       max(s.title, 34); s.items.forEach((it) => { if (it.at === undefined) errors.push(`${w}: "${it.text}" needs "at"`); max(it.text, 32); });
     }
     if (s.type === 'chapter' || s.type === 'end') { if (!wide) errors.push(`${w}: only wide videos have this scene`); max(s.title, 30); max(s.line, 34); max(s.cta, 16); max(s.next, 26); }
+    if (wideCartoonOnly.includes(s.type)) {
+      if (!wide || styleOf(s) !== 'cartoon') errors.push(`${w}: only wide videos in the cartoon style have this scene`);
+      max(s.title, 34); (s.notes ?? []).forEach((n) => max(n.text, 34));
+    }
+    if (s.type === 'inside') {
+      one(s.icon, Object.keys(props), `${w}: icon`);
+      if (!s.items.length || s.items.length > 5) errors.push(`${w}: use 1 to 5 items`);
+      s.items.forEach((it) => { if (it.at === undefined) errors.push(`${w}: "${it.text}" needs "at"`); max(it.text, 26); });
+    }
+    if (s.type === 'timeline') {
+      if (!s.slots.length || s.slots.some(([a, b], j) => !(a >= 0 && a < b && b <= 24) || (j && a < s.slots[j - 1][1]))) errors.push(`${w}: slots are [from, to] in hours from 0 to 24, in order`);
+      for (const m of [...(s.pins ?? []), ...(s.lit ?? [])]) if (!(m.hour >= 0 && m.hour <= 24)) errors.push(`${w}: "hour" must be 0 to 24`);
+      (s.pins ?? []).forEach((m) => max(m.text, 20));
+    }
+    if (s.type === 'netting') {
+      max(s.left, 11); max(s.right, 11); max(s.hub, 10);
+      if (!s.items.length || s.items.length > 3) errors.push(`${w}: use 1 to 3 items`);
+      s.items.forEach((it) => { if (![0, 1].includes(it.from) || !(it.amount > 0)) errors.push(`${w}: each item needs "from" (0 or 1) and an "amount" above 0`); });
+    }
     if (s.type === 'clip') { max(s.title, 40); if (s.fit && !['full', 'card'].includes(s.fit)) errors.push(`${w}: "fit" must be full or card`); (s.labels ?? []).forEach((l) => max(l.text, 32)); }
     if (s.type === 'talk') { max(s.question, 60); max(s.answer, 34); max(s.stamp.big, 11); max(s.stamp.small, 28); }
     if (s.type === 'flow') {
@@ -90,6 +111,9 @@ export const checkTiming = (video) => {
     if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
     if (s.type === 'compare') s.rows.forEach((r) => late(r.at, r.label));
     if (s.type === 'steps') s.items.forEach((r) => late(r.at, r.text));
+    if (s.type === 'inside') s.items.forEach((r) => late(r.at, r.text));
+    if (s.type === 'timeline') (s.pins ?? []).forEach((r) => late(r.at, r.text));
+    if (s.type === 'netting') { s.items.forEach((r) => late(r.at, `₹${r.amount}`)); late(s.moveAt + 54, 'the money moving'); if (s.netAt >= s.moveAt) errors.push(`scene ${i + 1} (netting): "netAt" must come before "moveAt"`); }
     if (s.type === 'clip') (s.labels ?? []).forEach((r) => late(r.at, r.text));
     if (s.type === 'end' && (s.frames < 5 * FPS || s.frames > 20 * FPS)) errors.push(`scene ${i + 1} (end): YouTube's end screen lasts 5 to 20 seconds, this is ${(s.frames / FPS).toFixed(1)}s`);
     if (s.type === 'skit' && s.loginAt) late(s.loginAt, 'Login OK');
