@@ -1,0 +1,128 @@
+{
+ "format": "wide",
+ "title": "UPI ke andar kya hota hai? Ek chai ki kahani",
+ "description": "₹10 ki chai, ek scan, aur paisa seedha dukaan ke bank mein. Beech mein kaun kisse baat karta hai, aasaan Hinglish mein.",
+ "hashtags": "#upi #tech #hinglish",
+ "sources": ["https://en.wikipedia.org/wiki/Unified_Payments_Interface"],
+ "opening": "Phone off, paisa phir bhi aaya",
+ "thumbnail": {"text": "Phone off", "accent": "Paisa aaya!", "who": "vendor", "mood": "shock", "tone": "good", "icon": "bank"},
+ "scenes": [
+  {
+   "type": "skit",
+   "sign": "CHAI",
+   "bank": "Dukaan ka bank",
+   "amount": "₹10",
+   "paidAt": "v0+20",
+   "phoneOffAt": "v1",
+   "shockAt": "v2",
+   "bankAt": "v3-10",
+   "sfx": [{"at": "v0+20", "sound": "ding"}, {"at": "v3+44", "sound": "coin"}],
+   "voice": [
+    {"who": "junior", "say": "भैया, दस रुपये भेज दिए!", "show": "Bhaiya, ₹10 bhej diye!"},
+    {"who": "vendor", "say": "अरे, मेरा phone तो off है!", "pause": 10, "show": "Arre, mera phone toh off hai!"},
+    {"who": "junior", "say": "तो पैसा गया कहाँ?", "pause": 8, "show": "Toh paisa gaya kahan?", "tone": "bad"},
+    {"who": "senior", "say": "Phone में नहीं। पैसा सीधा दुकान के bank में गया।", "pause": 14, "show": "Phone mein nahi. Seedha dukaan ke bank mein.", "tone": "good"}
+   ],
+   "hold": 84
+  },
+  {"type": "chapter", "title": "Paisa chalta kaise hai?", "place": "day", "sfx": [{"at": 2, "sound": "whoosh"}]},
+  {
+   "type": "flow",
+   "place": "servers",
+   "nodes": ["Tumhara app", "NPCI", "Tumhara bank", "Dukaan ka bank"],
+   "notes": [
+    {"at": 0, "text": "Scan ke baad kaun kisse baat karta hai"},
+    {"at": "v1", "text": "Pehle paisa tumhare bank se nikalta hai"},
+    {"at": "v2", "text": "Phir dukaan ke bank mein aata hai", "tone": "good"}
+   ],
+   "messages": [
+    {"at": "v0+20", "from": 0, "to": 1, "text": "₹10 bhejne hain"},
+    {"at": "v1", "from": 1, "to": 2, "text": "₹10 kaato"},
+    {"at": "v1+50", "from": 2, "to": 1, "text": "PIN sahi, kaat liye", "tone": "good"},
+    {"at": "v2", "from": 1, "to": 3, "text": "₹10 jodo", "coin": true}
+   ],
+   "counter": [{"at": "v2+30", "text": "Dukaan: +₹10", "tone": "good"}],
+   "voice": [
+    {"who": "senior", "say": "तुमने PIN डाला, और app ने request NPCI तक पहुँचाई। यही UPI चलाता है।", "speed": 0.95, "show": "Tumne PIN daala, aur app ne request NPCI tak pahunchayi. Yahi UPI chalata hai."},
+    {"who": "senior", "say": "NPCI ने तुम्हारे bank से कहा, दस रुपये काटो। Bank ने PIN और balance देखा, और काट लिए।", "speed": 0.95, "pause": 14, "show": "NPCI ne tumhare bank se kaha, ₹10 kaato. Bank ne PIN aur balance dekha."},
+    {"who": "senior", "say": "फिर दुकान के bank से कहा, दस रुपये जोड़ दो।", "speed": 0.95, "pause": 14, "show": "Phir dukaan ke bank se kaha, ₹10 jod do."}
+   ],
+   "hold": 24
+  },
+  {
+   "type": "talk",
+   "place": "room",
+   "question": "Toh dukaan wale ka phone kis kaam ka tha?",
+   "answer": "Paisa phone mein aata hai!",
+   "answerAt": "v1-4",
+   "stamp": {"at": "v2", "big": "Galat", "small": "phone sirf khabar deta hai"},
+   "voice": [
+    {"who": "interviewer", "say": "तो दुकान वाले का phone किस काम का था?", "show": "Toh dukaan wale ka phone kis kaam ka tha?"},
+    {"who": "vendor", "say": "पैसा तो phone में आता है!", "pause": 4, "show": "Paisa toh phone mein aata hai!"},
+    {"who": "senior", "say": "नहीं! Phone सिर्फ़ खबर देता है।", "pause": 4, "show": "Nahi! Phone sirf khabar deta hai."}
+   ],
+   "hold": 20
+  },
+  {"type": "chapter", "title": "Yaad kya rakhna hai", "place": "station", "who": "mummy", "sfx": [{"at": 2, "sound": "whoosh"}]},
+  {
+   "type": "compare",
+   "style": "notebook",
+   "headline": "Phone off ho, toh kya rukta hai?",
+   "left": "Dukaan ka phone",
+   "right": "Tumhara phone",
+   "rows": [
+    {"at": "v0+20", "label": "Paisa pahunchega?", "left": "haan", "leftTone": "good", "right": "scan hi nahi hoga", "rightTone": "bad"},
+    {"at": "v1", "label": "Khabar milegi?", "left": "phone on hone par", "leftTone": "warn", "right": "history mein dikhega"}
+   ],
+   "voice": [
+    {"who": "senior", "say": "दुकान का phone off हो, तो भी पैसा पहुँचता है। तुम्हारा off हो, तो scan ही नहीं होगा।", "show": "Dukaan ka phone off ho, toh bhi paisa pahunchta hai."},
+    {"who": "junior", "say": "और message, phone on होने पर दिखेगा।", "pause": 8, "show": "Aur message, phone on hone par dikhega."}
+   ],
+   "hold": 16
+  },
+  {
+   "type": "steps",
+   "style": "notebook",
+   "title": "Ek chai, chaar kadam",
+   "items": [
+    {"at": "v0", "text": "Scan karo, PIN daalo"},
+    {"at": "v1", "text": "Tumhara bank paisa kaatta hai"},
+    {"at": "v2", "text": "Dukaan ka bank paisa jodta hai"},
+    {"at": "v3", "text": "Dono ko khabar milti hai", "tone": "good"}
+   ],
+   "voice": [
+    {"who": "senior", "say": "तो एक, scan करो और PIN डालो।", "show": "Toh ek, scan karo aur PIN daalo."},
+    {"who": "senior", "say": "दो, तुम्हारा bank पैसा काटता है।", "pause": 6, "show": "Do, tumhara bank paisa kaatta hai."},
+    {"who": "senior", "say": "तीन, दुकान का bank पैसा जोड़ता है।", "pause": 6, "show": "Teen, dukaan ka bank paisa jodta hai."},
+    {"who": "senior", "say": "चार, दोनों को खबर मिलती है।", "pause": 6, "show": "Chaar, dono ko khabar milti hai."}
+   ],
+   "hold": 14
+  },
+  {
+   "type": "punch",
+   "lead": "Yaad rakho",
+   "term": "Bank se bank",
+   "lines": ["Phone sirf order leta hai.", "Paisa bank ke paas rehta hai."],
+   "linesAt": "v1",
+   "cta": "Dukaan wale ko dikhao",
+   "ctaAt": "v2",
+   "voice": [
+    {"who": "senior", "say": "UPI मतलब, bank से bank।", "speed": 0.95, "show": "UPI matlab, bank se bank."},
+    {"who": "senior", "say": "Phone सिर्फ़ order लेता है। पैसा bank के पास रहता है।", "pause": 8, "show": "Phone sirf order leta hai. Paisa bank ke paas rehta hai."},
+    {"who": "senior", "say": "ये किसी दुकान वाले को ज़रूर दिखाओ।", "pause": 8, "show": "Ye kisi dukaan wale ko zaroor dikhao."}
+   ],
+   "hold": 14
+  },
+  {
+   "type": "end",
+   "chapter": "Agla video",
+   "line": "Paisa atak jaye toh?",
+   "next": "Agla video dekho",
+   "cta": "Subscribe karo",
+   "seconds": 10,
+   "voice": [
+    {"who": "senior", "say": "अगर पैसा बीच में अटक जाए, तो क्या होता है? वो अगले video में।", "show": "Agar paisa beech mein atak jaye, toh kya hota hai? Wo agle video mein."}
+   ]
+  }
+ ]
+}

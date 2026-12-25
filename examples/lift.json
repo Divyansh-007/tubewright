@@ -1,0 +1,359 @@
+{
+ "format": "short",
+ "title": "Lift tumhare floor se nikal gayi. Ruki kyun nahi?",
+ "description": "Button dabaya, lift saamne se nikal gayi. Lift ki galti nahi, uska niyam hai: pehle ek direction poori karo.",
+ "hashtags": "#lift #tech #hinglish",
+ "sources": [
+  "https://en.wikipedia.org/wiki/Elevator_algorithm",
+  "https://www.popularmechanics.com/technology/infrastructure/a20986/the-hidden-science-of-elevators/"
+ ],
+ "place": "office",
+ "thumbnail": {
+  "text": "Lift ruki",
+  "accent": "kyun nahi?",
+  "who": "junior",
+  "mood": "shock",
+  "icon": "lift",
+  "place": "office"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "icon": "lift",
+   "line1": "Button dabaya.",
+   "line2": "Lift nikal gayi!",
+   "alerts": [
+    {
+     "at": -20,
+     "from": "Tum",
+     "big": "Floor 5",
+     "small": "neeche jaana hai"
+    },
+    {
+     "at": "v1+4",
+     "from": "Lift",
+     "big": "Floor 6",
+     "small": "upar hi chali gayi"
+    }
+   ],
+   "voice": [
+    {
+     "who": "junior",
+     "say": "मैंने button दबाया।",
+     "show": "Maine button dabaya."
+    },
+    {
+     "who": "junior",
+     "say": "और lift सामने से निकल गई!",
+     "show": "Aur lift saamne se nikal gayi!"
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "question": "Lift khaali thi, phir bhi mere liye ruki nahi. Kharab hai?",
+   "answer": "Jo paas hai, use pehle lo!",
+   "answerAt": "v1-4",
+   "stamp": {
+    "at": "v2",
+    "big": "Galat",
+    "small": "door wale phase rahenge"
+   },
+   "voice": [
+    {
+     "who": "mummy",
+     "say": "Lift खाली थी, फिर भी मेरे लिए रुकी नहीं। खराब है क्या?",
+     "show": "Lift khaali thi, phir bhi mere liye ruki nahi. Kharab hai kya?"
+    },
+    {
+     "who": "junior",
+     "say": "Lift को जो पास है, उसे पहले लेना चाहिए!",
+     "pause": 4,
+     "show": "Lift ko jo paas hai, use pehle lena chahiye!"
+    },
+    {
+     "who": "senior",
+     "say": "गलत! फिर दूर वाले फँसे रहेंगे।",
+     "pause": 4,
+     "show": "Galat! Phir door wale phase rahenge."
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "place": "servers",
+   "nodes": [
+    "Floor 2",
+    "Lift",
+    "Floor 9"
+   ],
+   "icons": [
+    "office",
+    "lift",
+    "office"
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "Socho: hamesha paas wala pehle"
+    },
+    {
+     "at": "v2",
+     "text": "Floor 9 ka number kab aayega?",
+     "tone": "bad"
+    }
+   ],
+   "messages": [
+    {
+     "at": "v0+20",
+     "from": 0,
+     "to": 1,
+     "text": "idhar aao"
+    },
+    {
+     "at": "v1",
+     "from": 0,
+     "to": 1,
+     "text": "phir idhar"
+    },
+    {
+     "at": "v2",
+     "from": 2,
+     "to": 1,
+     "text": "main kab?",
+     "tone": "bad",
+     "lost": true
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "सोचो, lift हमेशा पास वाले के पास जाए।",
+     "show": "Socho, lift hamesha paas wale ke paas jaye."
+    },
+    {
+     "who": "senior",
+     "say": "नीचे के floor पर लोग आते रहेंगे, और lift वहीं घूमती रहेगी।",
+     "pause": 8,
+     "show": "Neeche log aate rahenge, aur lift wahin ghoomti rahegi."
+    },
+    {
+     "who": "senior",
+     "say": "Floor nine वाला इंतज़ार ही करता रह जाएगा।",
+     "pause": 8,
+     "show": "Floor 9 wala intezaar hi karta reh jayega."
+    }
+   ],
+   "hold": 12
+  },
+  {
+   "type": "steps",
+   "title": "Lift ka asli niyam",
+   "items": [
+    {
+     "at": "v0",
+     "text": "Ek direction pakdo"
+    },
+    {
+     "at": "v1",
+     "text": "Usi taraf wale sab lo"
+    },
+    {
+     "at": "v2",
+     "text": "Aage koi nahi? Mudo"
+    },
+    {
+     "at": "v3",
+     "text": "Ab tumhari baari",
+     "tone": "good"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "इसलिए lift एक direction पकड़ती है। मान लो, ऊपर।",
+     "speed": 0.95,
+     "show": "Isliye lift ek direction pakadti hai. Maan lo, upar."
+    },
+    {
+     "who": "senior",
+     "say": "रास्ते में जो ऊपर जाना चाहते हैं, उन सबको लेती है।",
+     "speed": 0.95,
+     "pause": 14,
+     "show": "Raaste mein jo upar jaana chahte hain, un sabko leti hai."
+    },
+    {
+     "who": "senior",
+     "say": "जब आगे कोई नहीं बचता, तब मुड़ती है।",
+     "speed": 0.95,
+     "pause": 14,
+     "show": "Jab aage koi nahi bachta, tab mudti hai."
+    },
+    {
+     "who": "senior",
+     "say": "तुम्हें नीचे जाना था, तो तुम्हारी बारी लौटते समय आई।",
+     "speed": 0.95,
+     "pause": 14,
+     "show": "Tumhe neeche jaana tha, toh tumhari baari lautte samay aayi."
+    }
+   ],
+   "hold": 14
+  },
+  {
+   "type": "flow",
+   "place": "day",
+   "nodes": [
+    "Tum",
+    "Lift",
+    "Floor 9"
+   ],
+   "icons": [
+    "phone",
+    "lift",
+    "office"
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "Isliye sahi button dabao"
+    },
+    {
+     "at": "v1",
+     "text": "Dono dabaye? Do baar rukegi",
+     "tone": "warn"
+    }
+   ],
+   "messages": [
+    {
+     "at": "v0+10",
+     "from": 0,
+     "to": 1,
+     "text": "sirf neeche",
+     "tone": "good"
+    },
+    {
+     "at": "v1",
+     "from": 0,
+     "to": 1,
+     "text": "upar + neeche",
+     "tone": "bad"
+    }
+   ],
+   "counter": [
+    {
+     "at": "v2",
+     "text": "Sabka time gaya",
+     "tone": "bad"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "तो नीचे जाना है, तो सिर्फ़ नीचे वाला button दबाओ।",
+     "show": "Toh neeche jaana hai, toh sirf neeche wala button dabao."
+    },
+    {
+     "who": "senior",
+     "say": "दोनों दबाए, तो lift ऊपर जाते हुए भी रुकेगी।",
+     "pause": 8,
+     "show": "Dono dabaye, toh lift upar jaate hue bhi rukegi."
+    },
+    {
+     "who": "senior",
+     "say": "तुम चढ़ोगे नहीं, और सबका time जाएगा।",
+     "pause": 8,
+     "show": "Tum chadhoge nahi, aur sabka time jayega."
+    }
+   ],
+   "hold": 12
+  },
+  {
+   "type": "flow",
+   "place": "office",
+   "nodes": [
+    "Tum",
+    "Screen",
+    "Lift B"
+   ],
+   "icons": [
+    "phone",
+    "tv",
+    "lift"
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "Nayi buildings mein ek aur jugaad"
+    },
+    {
+     "at": "v1",
+     "text": "Ek taraf wale, ek hi lift mein",
+     "tone": "good"
+    }
+   ],
+   "messages": [
+    {
+     "at": "v0+40",
+     "from": 0,
+     "to": 1,
+     "text": "Floor 9"
+    },
+    {
+     "at": "v1",
+     "from": 1,
+     "to": 0,
+     "text": "Lift B lo",
+     "tone": "good"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "कुछ नई buildings में floor बाहर ही बताना पड़ता है, lift के अंदर नहीं।",
+     "show": "Kuch nayi buildings mein floor bahar hi batana padta hai."
+    },
+    {
+     "who": "senior",
+     "say": "फिर system एक जैसे floor वालों को, एक ही lift में भेज देता है।",
+     "pause": 10,
+     "show": "Phir system ek jaise floor walon ko, ek hi lift mein bhej deta hai."
+    }
+   ],
+   "hold": 14
+  },
+  {
+   "type": "punch",
+   "place": "street",
+   "lead": "Developers isko kehte hain",
+   "term": "Elevator Algorithm",
+   "lines": [
+    "Purani hard disk bhi",
+    "data aise hi padhti thi."
+   ],
+   "linesAt": "v1",
+   "cta": "Us dost ko bhejo",
+   "ctaAt": "v2",
+   "voice": [
+    {
+     "who": "senior",
+     "say": "इसी को developers कहते हैं, elevator algorithm।",
+     "speed": 0.95,
+     "show": "Isi ko developers kehte hain, elevator algorithm."
+    },
+    {
+     "who": "senior",
+     "say": "पुरानी hard disk भी data ऐसे ही पढ़ती थी।",
+     "pause": 8,
+     "show": "Purani hard disk bhi data aise hi padhti thi."
+    },
+    {
+     "who": "senior",
+     "say": "उस दोस्त को भेजो, जो दोनों button दबाता है!",
+     "pause": 8,
+     "show": "Us dost ko bhejo, jo dono button dabata hai!"
+    }
+   ],
+   "hold": 16
+  }
+ ]
+}

@@ -1,12 +1,14 @@
 // Works out all timings from the spoken lines. 30 frames = 1 second.
+import {KitError} from './paths.mjs';
+
 export const FPS = 30;
 const GAP = 4;
 
 // spoken: one {file, sec} per voice line, in order.
 export const applyTiming = (source, spoken) => {
-  const reel = structuredClone(source);
+  const video = structuredClone(source);
   let n = 0;
-  reel.scenes.forEach((s, i) => {
+  video.scenes.forEach((s, i) => {
     let t = 4;
     s.voice = (s.voice ?? []).map((l) => {
       const {file, sec} = spoken[n++];
@@ -21,15 +23,17 @@ export const applyTiming = (source, spoken) => {
         if (v && typeof v === 'object') fix(v);
         else if (typeof v === 'string' && /(^at|At)$/.test(k)) {
           const m = v.match(/^v(\d+)([+-]\d+)?$/);
-          if (!m || !s.voice[m[1]]) throw new Error(`Scene ${i + 1}: "${k}": "${v}" is not a voice line in this scene. Use v0, v1+12 or a number.`);
+          if (!m || !s.voice[m[1]]) throw new KitError(`Scene ${i + 1}: "${k}": "${v}" is not a voice line in this scene. Use v0, v1+12 or a number.`);
           o[k] = s.voice[m[1]].at + Number(m[2] ?? 0);
         }
       }
     };
     fix(s);
-    if (!s.voice.length && !s.frames) throw new Error(`Scene ${i + 1} needs "voice" lines or a length in "frames".`);
-    s.frames ??= t + (s.hold ?? 6);
+    s.seconds ??= {chapter: 2.5, end: 12}[s.type];
+    if (!s.voice.length && !s.frames && !s.seconds) throw new KitError(`Scene ${i + 1} needs "voice" lines or a length in "seconds".`);
+    // The scene lasts as long as the voice, or "seconds" if that is longer.
+    s.frames ??= Math.max(s.voice.length ? t + (s.hold ?? 6) : 0, Math.round((s.seconds ?? 0) * FPS));
   });
-  return reel;
+  return video;
 };
-export const totalFrames = (reel) => reel.scenes.reduce((a, s) => a + s.frames, 0);
+export const totalFrames = (video) => video.scenes.reduce((a, s) => a + s.frames, 0);

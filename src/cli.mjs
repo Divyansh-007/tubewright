@@ -1,55 +1,74 @@
 #!/usr/bin/env node
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {buildProject, load, root, speak, ReelError} from './project.mjs';
+import {buildProject, load, speak} from './project.mjs';
 import {styleNames} from './check.mjs';
+import {ffmpeg} from './media.mjs';
 import {hyperframes} from './hyperframes.mjs';
+import {KitError, root} from './paths.mjs';
+import {description, subtitles} from './publish.mjs';
+import {render} from './render.mjs';
 import {FPS, totalFrames} from './timing.mjs';
 
-const HELP = `Usage: npm run reel -- <command>
+const HELP = `Usage: npm run tube -- <command>
 
-  setup                      install the voice and browser, once
-  check <reel.json>          make the voice and look for mistakes
-  stills <reel.json> --at 2,9.5   save test pictures at these seconds
-  preview <reel.json>        open a live preview
-  render <reel.json>         make the video, cover and caption in out/
-  say "text" [--voice 8]     hear one line, to test how a word sounds
+  setup                       install the voice and browser, once
+  check <video.json>          make the voice and look for mistakes
+  stills <video.json> --at 2,9.5   save test pictures at these seconds
+  preview <video.json>        open a live preview
+  thumb <video.json>          make only the thumbnail
+  render <video.json>         make the video, thumbnail, subtitles and description in out/
+  say "text" [--voice 8]      hear one line, to test how a word sounds
 
-Add --style with ${styleNames.join(', ')} to try a reel in another look.
+Add --style with ${styleNames.join(', ')} to try a video in another look.
 `;
 const {values, positionals: [command, target]} = parseArgs({allowPositionals: true, options: {at: {type: 'string', default: '1'}, voice: {type: 'string', default: '8'}, style: {type: 'string'}, help: {type: 'boolean'}}});
 const out = path.join(root, 'out');
 const open = () => {
-  if (!target) throw new ReelError(HELP);
-  const reel = load(path.resolve(target), values.style), name = path.basename(target, '.json') + (values.style ? `-${values.style}` : '');
-  console.log(`${name}: ${(totalFrames(reel) / FPS).toFixed(1)}s, OK`);
-  return {reel, name};
+  if (!target) throw new KitError(HELP);
+  const video = load(path.resolve(target), values.style), name = path.basename(target, '.json') + (values.style ? `-${values.style}` : ''), sec = totalFrames(video) / FPS;
+  console.log(`${name}: ${sec < 60 ? '' : `${Math.floor(sec / 60)}m `}${(sec % 60).toFixed(1)}s, ${video.format ?? 'short'}, OK`);
+  return {video, name};
 };
-const ffmpeg = (args) => { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], {encoding: 'utf8'}); if (r.status !== 0) throw new ReelError(`FFmpeg failed: ${r.stderr || r.error}`); };
+const thumbnail = async (video, name) => {
+  const dir = path.join(out, `${name}-thumb`), file = path.join(out, `${name}-thumbnail.jpg`);
+  await hyperframes(['snapshot', buildProject(video, `${name}-thumb`, {drawing: 'thumb'}), '--at', '0', '--no-end', '--output', dir], {quiet: true});
+  ffmpeg(['-i', path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.png'))), '-q:v', '2', file]);
+  fs.rmSync(dir, {recursive: true});
+  return file;
+};
 
 const commands = {
   setup: async () => (await import('./setup.mjs')).setup(),
   check: () => { open(); },
-  stills: () => {
-    const {reel, name} = open(), dir = path.join(out, `${name}-stills`);
-    hyperframes(['snapshot', buildProject(reel, name), '--at', values.at, '--no-end', '--output', dir], {quiet: true});
+  stills: async () => {
+    const {video, name} = open(), dir = path.join(out, `${name}-stills`);
+    await hyperframes(['snapshot', buildProject(video, `${name}-stills`, {sound: false}), '--at', values.at, '--no-end', '--output', dir], {quiet: true});
     console.log(`Done: ${dir}`);
   },
-  preview: () => { const {reel, name} = open(); hyperframes(['preview', buildProject(reel, name)]); },
-  render: () => {
-    const {reel, name} = open(), video = path.join(out, `${name}.mp4`), cover = path.join(out, `${name}-cover.jpg`);
+  preview: () => { const {video, name} = open(); return hyperframes(['preview', buildProject(video, name)]); },
+  thumb: async () => {
+    const {video, name} = open();
+    if (!video.thumbnail) throw new KitError('This video has no "thumbnail" yet.');
     fs.mkdirSync(out, {recursive: true});
-    hyperframes(['render', buildProject(reel, name), '--output', video, '--fps', String(FPS)], {quiet: true});
-    ffmpeg(['-ss', String((reel.cover ?? 60) / FPS), '-i', video, '-frames:v', '1', '-q:v', '2', cover]);
-    if (reel.caption) fs.writeFileSync(path.join(out, `${name}-caption.txt`), `${reel.caption}\n`);
-    console.log(`Done: ${video}`);
+    console.log(`Done: ${await thumbnail(video, name)}`);
+  },
+  render: async () => {
+    const {video, name} = open(), file = path.join(out, `${name}.mp4`);
+    fs.mkdirSync(out, {recursive: true});
+    await render(video, name, file);
+    if (video.thumbnail) await thumbnail(video, name);
+    else ffmpeg(['-ss', String((video.cover ?? 60) / FPS), '-i', file, '-frames:v', '1', '-q:v', '2', path.join(out, `${name}-thumbnail.jpg`)]);
+    const subs = subtitles(video), words = [video.title, description(video)].filter(Boolean).join('\n\n');
+    if (subs) fs.writeFileSync(path.join(out, `${name}.srt`), subs);
+    if (words) fs.writeFileSync(path.join(out, `${name}.txt`), `${words}\n`);
+    console.log(`Done: ${file}`);
   },
   say: () => {
-    if (!target) throw new ReelError(HELP);
+    if (!target) throw new KitError(HELP);
     const voice = Number(values.voice);
-    if (!Number.isInteger(voice) || voice < 1 || voice > 10) throw new ReelError('--voice must be a number from 1 to 10');
+    if (!Number.isInteger(voice) || voice < 1 || voice > 10) throw new KitError('--voice must be a number from 1 to 10');
     const [{file}] = speak([{say: target, voice, speed: 1.12, lang: 'hi'}]);
     fs.mkdirSync(out, {recursive: true});
     fs.copyFileSync(file, path.join(out, 'say.wav'));
@@ -59,7 +78,7 @@ const commands = {
 try {
   if (values.help || !commands[command]) { console.log(HELP); process.exitCode = command && !values.help ? 1 : 0; } else await commands[command]();
 } catch (e) {
-  if (!(e instanceof ReelError)) throw e;
+  if (!(e instanceof KitError)) throw e;
   console.error(e.message);
   process.exitCode = 1;
 }

@@ -20,11 +20,11 @@ const arrow = (a, b, y, color) => { const d = Math.sign(b - a); return line(`M${
 const paper = `<rect width="1080" height="1920" fill="${C.paper}"/>${Array.from({length: 26}, (_, i) => `<path d="M0 ${110 + i * 72} H1080" stroke="${C.rule}" stroke-width="3"/>`).join('')}<path d="M46 0 V1920" stroke="${C.margin}" stroke-width="4"/>`;
 
 // Marker strokes sweep in behind each line.
-const headline = (t, f, {y = 340, h = 170, max = 82, w = 940, from = -30} = {}) => {
+const headline = (t, f, {cx = 540, y = 340, h = 170, max = 82, w = 940, from = -30} = {}) => {
   const {size, lines} = rows(t, {w: w - 40, h, max}), step = size * 1.2;
   return lines.map((l, i) => {
-    const cy = y + (i - (lines.length - 1) / 2) * step, lw = width(l, size) + 44, x = 540 - lw / 2, p = ramp(f, from + i * 6, 12);
-    return `<path d="M${x} ${cy - size * .44} L${x + lw * p} ${cy - size * .5} L${x + lw * p - 6} ${cy + size * .46} L${x + 5} ${cy + size * .52}Z" fill="${C.yellow}"/>${row(l, 540, cy, size, C.ink)}`;
+    const cy = y + (i - (lines.length - 1) / 2) * step, lw = width(l, size) + 44, x = cx - lw / 2, p = ramp(f, from + i * 6, 12);
+    return `<path d="M${x} ${cy - size * .44} L${x + lw * p} ${cy - size * .5} L${x + lw * p - 6} ${cy + size * .46} L${x + 5} ${cy + size * .52}Z" fill="${C.yellow}"/>${row(l, cx, cy, size, C.ink)}`;
   }).join('');
 };
 
@@ -89,7 +89,7 @@ const flow = (s, f) => {
     fly = `${arrow(a, a + (end - a) * p || a + d, ly, ink)}${cross.lost && p > .98 ? line(`M${end - 20} ${ly - 20} l40 40 m0 -40 l-40 40`, tone('bad')[0], 10) : ''}<rect x="${tx - tw / 2}" y="${ly - 29}" width="${tw}" height="58" rx="29" fill="${fill}" stroke="${ink}" stroke-width="5"/>${write(cross.text, {x: tx, y: ly, w: tw - 30, h: 54, max: 40, color: ink})}`;
   }
   const [ink, fill] = tone(total?.tone), ty = y + h + 113;
-  return page(s, f, `${top(s, f)}${title ? at(540, tall ? 365 : 484, tall ? headline(title.text, 0, {y: 0, h: 150, max: 76}).replaceAll('540', '0') : write(title.text, {x: 0, y: 0, w: 930, h: 56, max: 46, color: tone(title.tone)[0]}), .85 + .15 * pop(f, title.at)) : ''}${cards}${fly}
+  return page(s, f, `${top(s, f)}${title ? at(540, tall ? 365 : 484, tall ? headline(title.text, 0, {cx: 0, y: 0, h: 150, max: 76}) : write(title.text, {x: 0, y: 0, w: 930, h: 56, max: 46, color: tone(title.tone)[0]}), .85 + .15 * pop(f, title.at)) : ''}${cards}${fly}
     ${total ? at(540, ty, `<rect x="-350" y="-37" width="700" height="74" rx="37" fill="${fill}" stroke="${ink}" stroke-width="6"/>${write(total.text, {x: 0, y: 0, w: 640, h: 66, max: 54, color: ink})}`, pop(f, total.at)) : ''}`);
 };
 
@@ -104,7 +104,14 @@ const punch = (s, f) => page(s, f, `${write(s.lead, {x: 540, y: 335, w: 900, h: 
   ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30, rh = Math.min(76, 200 / s.lines.length); return f < from ? '' : at(540, 650 + i * rh, write(l, {x: 0, y: 0, w: 900, h: rh, max: 66, color: i === s.lines.length - 1 ? tone(s.linesTone ?? 'bad')[0] : C.ink}), .8 + .2 * pop(f, from)); }).join('')}
   ${f < s.ctaAt ? '' : at(540, 880, `<rect x="-350" y="-56" width="700" height="112" rx="56" fill="${C.blue}"/>${write(s.cta, {x: 0, y: 0, w: 620, h: 100, max: 60, color: '#fff'})}`, pop(f, s.ctaAt))}`);
 
+const stepRow = (it, i, live, x, y, w, h, f) => { const [ink, fill] = tone(it.tone); return `<g opacity="${ramp(f, it.at, 6)}">${card(x, y, w, h, live ? C.blue : ink, it.tone ? fill : '#fff')}<circle cx="${x + h / 2 + 4}" cy="${y + h / 2}" r="${h * .32}" fill="${live ? C.blue : C.ink}"/>${write(i + 1, {x: x + h / 2 + 4, y: y + h / 2, w: h, h: h * .6, max: 56, color: '#fff'})}${write(it.text, {x: x + (w + h) / 2, y: y + h / 2, w: w - h - 50, h: h - 14, max: 60, color: ink})}</g>`; };
+const steps = (s, f) => {
+  const rh = Math.min(130, 480 / s.items.length), now = s.items.findLastIndex((i) => f >= i.at);
+  return page(s, f, `${headline(s.title, f)}${s.items.map((it, i) => f < it.at ? '' : stepRow(it, i, i === now, 80, 450 + i * rh, 920, rh - 14, f)).join('')}`);
+};
+
+export {C, arrow, card, headline, note, pop, stepRow, tone, width, write};
 export const background = C.paper;
 export const text = `color:${C.ink};font-family:'Baloo 2';font-weight:700`;
 export const dim = () => C.dim;
-export const types = {hook, talk, flow, punch, compare};
+export const types = {hook, talk, flow, punch, compare, steps};

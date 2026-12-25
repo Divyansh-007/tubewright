@@ -1,4 +1,4 @@
-"""Speaks the lines of a reel with Supertonic 3, offline. The CLI sends a job as JSON on stdin and reads JSON from stdout."""
+"""Speaks the lines of a video with Supertonic 3, offline. The CLI sends a job as JSON on stdin and reads JSON from stdout."""
 import hashlib, json, os, re, subprocess, sys
 import numpy as np
 import soundfile as sf

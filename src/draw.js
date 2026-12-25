@@ -1,16 +1,21 @@
-// Draws one frame of the whole reel, in the style the reel or the scene asks for.
+// Draws one frame of the whole video, in the style the video or the scene asks for.
 import * as chalk from './styles/chalk.js';
 import * as code from './styles/code.js';
 import * as big from './styles/big.js';
 import * as cartoon from './styles/cartoon.js';
 import * as notebook from './styles/notebook.js';
+import * as wideCartoon from './wide/cartoon.js';
+import * as wideNotebook from './wide/notebook.js';
+import {clip} from './clip.js';
 import {esc} from './styles/kit.js';
 
-export const styles = {chalk, code, big, cartoon, notebook};
+export const styles = {short: {chalk, code, big, cartoon, notebook}, wide: {cartoon: wideCartoon, notebook: wideNotebook}};
 
-export const drawFrame = (reel, frame) => {
+export const drawFrame = (video, frame) => {
   let f = Math.max(0, frame), i = 0;
-  while (i < reel.scenes.length - 1 && f >= reel.scenes[i].frames) f -= reel.scenes[i++].frames;
-  const s = {headline: reel.headline, ...reel.scenes[i]}, style = styles[s.style ?? reel.style ?? 'chalk'];
-  return `<div style="position:absolute;inset:0;overflow:hidden;background:${style.background};${style.text}">${style.types[s.type](s, f)}${reel.handle ? `<div style="position:absolute;${style.handle ?? 'top:1450px;left:90px;font-size:36px'};color:${style.dim(f, s)}">${esc(reel.handle)}</div>` : ''}</div>`;
+  while (i < video.scenes.length - 1 && f >= video.scenes[i].frames) f -= video.scenes[i++].frames;
+  const wide = video.format === 'wide', s = {headline: video.headline, place: video.place, ...video.scenes[i]}, style = styles[wide ? 'wide' : 'short'][s.style ?? video.style ?? 'cartoon'];
+  const isClip = s.type === 'clip', inner = isClip ? clip(s, f, wide) : style.types[s.type](s, f);
+  const spot = isClip ? `${wide ? 'top:26px;left:44px' : 'top:1450px;left:60px'};font-family:Anton;font-weight:400;font-size:38px;-webkit-text-stroke:10px #1c120d;paint-order:stroke fill` : style.handle ?? 'top:1450px;left:90px;font-size:36px';
+  return `<div style="position:absolute;inset:0;overflow:hidden;background:${isClip ? 'none' : style.background};${style.text}">${inner}${video.handle ? `<div style="position:absolute;${spot};color:${isClip ? '#fff' : style.dim(f, s)}">${esc(video.handle)}</div>` : ''}</div>`;
 };

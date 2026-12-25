@@ -1,10 +1,11 @@
 <div align="center">
 
-<img src="docs/banner.png" width="860" alt="Reelwright. Five cartoon characters, each in front of one of the five styles: chalk, code, big, cartoon and notebook.">
+<img src="docs/banner.png" width="860" alt="Tubewright: one script file becomes a Short or a longer YouTube video. A cartoon Short and a wide video with a tea stall, side by side.">
 
-<h3>Write a short script. Get a finished Instagram Reel.</h3>
+<h3>Write a short script. Get a finished YouTube video.</h3>
 
-Animation, a Hinglish voice, captions and a cover.<br>
+Upright Shorts up to 3 minutes, and wide videos up to 20.<br>
+Animation, a Hinglish voice, a thumbnail, subtitles and chapters.<br>
 Free, open source, and it runs on your own computer.
 
 <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
@@ -13,21 +14,15 @@ Free, open source, and it runs on your own computer.
 <a href="#voices"><img src="docs/badges/voice.svg" alt="Voice: Hinglish"></a>
 <a href="#use-it-with-claude-code"><img src="docs/badges/claude-code.svg" alt="Works with Claude Code"></a>
 
-<b><a href="#quick-start">Quick start</a> · <a href="#styles">Styles</a> · <a href="#your-first-reel">Your first reel</a> · <a href="#contributing">Contributing</a></b>
-
 </div>
 
-Reelwright is for people who explain things: developers, teachers and anyone who makes short videos in Hinglish. You write what the characters say and what appears on screen in one text file. Reelwright speaks the lines, times the animation to the voice and makes a 1080x1920 video that is ready to post.
+Tubewright is for people who explain things in Hinglish on YouTube. You write what the characters say and what appears on screen in one text file. Tubewright speaks the lines, times the animation to the voice and makes everything you upload.
 
-- **Free.** Every tool it uses is free. There is no account, API key, watermark or usage limit.
-- **On your own computer.** After a one-time setup, your scripts and voice recordings stay on your machine.
-- **No editing.** The voice decides the timing. Change a line, render again, and the animation moves with it.
-- **Five looks.** Use one for the whole reel, or mix them scene by scene.
-- **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
+It began as a copy of [Reelwright](https://github.com/Divyansh-007/reelwright), which makes Instagram Reels. The Shorts part comes from there. Wide videos, clips, chapters and thumbnails are new here.
 
-Version 0.5. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.1. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
 
-**On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
+**On this page:** [Quick start](#quick-start) · [Your first video](#your-first-video) · [Short or wide](#short-or-wide) · [Scenes](#scenes) · [Your own clips](#your-own-clips) · [Looks](#looks) · [Timing](#timing) · [Voices](#voices) · [Sound](#sound-effects) · [Thumbnail and chapters](#thumbnail-chapters-and-description) · [Commands](#commands) · [Before you upload](#before-you-upload) · [Problems](#problems) · [How it works](#how-it-works) · [Licence](#licence)
 
 ## Quick start
 
@@ -41,40 +36,59 @@ On Linux, install the same three with your package manager. On Debian and Ubuntu
 
 Then, on either:
 
-    git clone https://github.com/Divyansh-007/reelwright.git
-    cd reelwright
+    git clone https://github.com/Divyansh-007/tubewright.git
+    cd tubewright
     npm install
-    npm run reel -- setup
-    npm run reel -- render examples/lost-phone.json
+    npm run tube -- setup
+    npm run tube -- render examples/lift.json
 
 Setup runs once. It downloads the voice (about 130 MB) and, if you have none, a browser to draw the frames.
 
-The finished video and its cover appear in `out/`. If the reel has a caption, that is saved there too.
+Everything appears in `out/`:
+
+| File | What it is |
+| --- | --- |
+| `lift.mp4` | The video |
+| `lift-thumbnail.jpg` | The thumbnail, in the size YouTube recommends |
+| `lift.srt` | Subtitles, to upload in YouTube Studio |
+| `lift.txt` | The title and description, with chapters if the video has them |
 
 ### Examples to try
 
 | File | Shows |
 | --- | --- |
-| `examples/stale-cache.json` | A full explainer: why an app shows an old price. Works in every style |
+| `examples/lift.json` | A 54 second Short: why the lift went past your floor |
+| `examples/upi-andar.json` | A wide video with chapters, a thumbnail and an end screen: how UPI moves money |
+| `examples/drift-clip.json` | Your own gameplay clip with a voice and labels on top |
+| `examples/stale-cache.json` | A full explainer that works in every upright style |
 | `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
 | `examples/skits.json` | The two other acted stories: a plane and a phone call |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
-## Your first reel
+## Your first video
 
-Make a folder named `reels/` and save this in it as `my-reel.json`. Git ignores that folder, so your scripts stay private.
+Make a folder named `videos/` and save this in it as `my-video.json`. Git ignores that folder, so your scripts stay private.
 
 ```json
 {
-  "handle": "@yourpage",
+  "format": "short",
+  "title": "Password bhool gaye? Site ko bhi nahi pata!",
+  "description": "Password asli mein kabhi save hi nahi hota.",
   "style": "big",
-  "caption": "Password bhool gaye? Koi baat nahi.",
+  "handle": "@yourpage",
   "scenes": [
     {
       "type": "hook",
       "line1": "Password bhool gaye?",
       "line2": "Site ko nahi pata!",
-      "alerts": [{"at": -20, "from": "Login page", "big": "Reset karo", "small": "purana nahi dikhega"}],
+      "alerts": [
+        {
+          "at": -20,
+          "from": "Login page",
+          "big": "Reset karo",
+          "small": "purana nahi dikhega"
+        }
+      ],
       "voice": [
         {"who": "senior", "say": "Password भूल गए?"},
         {"who": "senior", "say": "Site को भी नहीं पता!"}
@@ -84,7 +98,10 @@ Make a folder named `reels/` and save this in it as `my-reel.json`. Git ignores 
       "type": "punch",
       "lead": "Isko kehte hain",
       "term": "Hashing",
-      "lines": ["Asli password", "save hi nahi hota"],
+      "lines": [
+        "Asli password",
+        "save hi nahi hota"
+      ],
       "linesAt": "v1",
       "cta": "Follow karo",
       "ctaAt": "v2",
@@ -100,56 +117,51 @@ Make a folder named `reels/` and save this in it as `my-reel.json`. Git ignores 
 
 Then check it, look at a few frames, and make the video:
 
-    npm run reel -- check reels/my-reel.json
-    npm run reel -- stills reels/my-reel.json --at 1,4
-    npm run reel -- render reels/my-reel.json
+    npm run tube -- check videos/my-video.json
+    npm run tube -- stills videos/my-video.json --at 1,4
+    npm run tube -- render videos/my-video.json
 
 These settings go at the top of the file, beside `scenes`:
 
 | Setting | What it does |
 | --- | --- |
-| `style` | The look of the whole reel. `chalk` if you leave it out |
-| `handle` | Your page name, shown in every scene |
+| `format` | `short` or `wide`. `short` if you leave it out |
+| `style`, `place` | The look and the background of the whole video. See [Looks](#looks) |
+| `handle` | Your channel name, shown in every scene |
 | `headline` | The line that stays on top in the notebook style |
-| `caption` | Saved as a text file, ready to paste into Instagram |
-| `cover` | Which frame becomes the cover. There are 30 frames in a second, so 60 is two seconds in |
+| `title`, `description`, `sources`, `hashtags`, `thumbnail`, `opening` | What you upload with the video. See [Thumbnail, chapters and description](#thumbnail-chapters-and-description) |
+| `cover` | Without a `thumbnail`, the frame that is used instead. There are 30 frames in a second |
+| `music` | Your own music file. See [Sound effects and music](#sound-effects) |
 | `voices` | Changes who sounds like what. See [Voices](#voices) |
-| `sayAs` | Fixes how a word is spoken, in this reel only |
+| `sayAs` | Fixes how a word is spoken, in this video only |
 
-A shape that works is hook, question, what goes wrong, how it is fixed, then the name of the idea and one ask. Aim for 20 to 35 seconds. The limit is 45.
+## Short or wide
 
-## Styles
-
-![The same opening scene in five styles: chalk, code, big, cartoon and notebook](docs/styles.jpg)
-
-From left to right:
-
-| Name | Look | Good for |
+| | `short` | `wide` |
 | --- | --- | --- |
-| `chalk` | Hand-drawn chalkboard with simple faces | A classroom feel |
-| `code` | Dark code editor, with review comments and a debugger | Developer topics |
-| `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
-| `cartoon` | Drawn people and places. They talk, react and send each other money and letters | Everyday stories |
-| `notebook` | Exercise book page. The headline stays on top, a diagram fills in step by step, and people talk below with captions | Explaining step by step |
+| Shape | Upright, 1080x1920 | Wide, 1920x1080 |
+| Longest | 3 minutes, YouTube's limit for Shorts | 20 minutes |
+| Styles | All five | `cartoon` and `notebook` |
+| Only here | The `plane` and `call` stories | `chapter` and `end` scenes, four places in a flow |
 
-The same script works in all five, so you can compare them without changing the file:
-
-    npm run reel -- render examples/stale-cache.json --style big
-
-To mix looks, put `"style"` inside a scene. For example, open with a cartoon and explain in the notebook. Scenes marked with one style below work only in that style.
+![Eight scenes from the wide example](docs/wide.jpg)
 
 ## Scenes
 
-![Five notebook scenes: hook, talk, flow, punch and compare](docs/scenes.jpg)
-
 | Type | What happens | Main fields |
 | --- | --- | --- |
-| `hook` | Two lines and up to two alerts that stop the scroll | `line1`, `line2`, `alerts` |
+| `hook` | Two lines and up to two alerts that stop the scroll | `line1`, `line2`, `alerts`, `icon` |
 | `talk` | A question, a wrong answer and a stamp on it | `question`, `answer`, `answerAt`, `stamp` |
-| `flow` | Messages travel between two or three things, such as an app and a server | `nodes`, `messages`, `notes`, `counter` |
+| `flow` | Messages travel between two to four things, such as an app and a bank | `nodes`, `messages`, `notes`, `counter` |
+| `steps` | A numbered list that fills in. Cartoon and notebook | `title`, `items` |
+| `compare` | Two things side by side, one row at a time. Upright, notebook only | `left`, `right`, `rows` |
 | `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
-| `compare` | Two things side by side, one row at a time. Notebook only | `left`, `right`, `rows` |
+| `clip` | Your own video or picture, with words on top | `file`, `start`, `title`, `labels` |
 | `skit` | A short acted story. Cartoon only | `set`, and the fields below |
+| `chapter` | A numbered title card. Wide only | `title` |
+| `end` | Closing words, with empty frames for YouTube's end screen. Wide only | `line`, `next`, `cta` |
+
+![A cartoon Short: eight scenes about a lift](docs/short.jpg)
 
 A skit happens in one of three places:
 
@@ -158,10 +170,45 @@ A skit happens in one of three places:
 | `set` | Story | Fields |
 | --- | --- | --- |
 | `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
-| `plane` | Someone logs in while their phone is in airplane mode | `code`, `codeAt`, `loginAt`, `app` |
-| `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew | `message`, `askAt` |
+| `plane` | Someone logs in while their phone is in airplane mode. Upright only | `code`, `codeAt`, `loginAt`, `app` |
+| `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew. Upright only | `message`, `askAt` |
+
+A shape that works for a Short is hook, the obvious answer proved wrong, what really happens, one more twist, then the name of the idea. For a wide video, open with a story and give each part a `chapter`.
 
 [CLAUDE.md](CLAUDE.md) lists every field, and the examples show them in use.
+
+## Your own clips
+
+Gameplay, a screen recording or a photo goes in a `clip` scene. The path starts from the script's folder:
+
+    {"type": "clip", "file": "drift.mp4", "start": 12.5, "seconds": 8, "title": "Drift lambi karo",
+     "labels": [{"at": 30, "text": "Mod se pehle brake"}]}
+
+- `start` is where to begin in your file, in seconds. The scene lasts as long as the voice, or `seconds` if that is longer. If your clip runs out first, its last frame stays.
+- `fit` is `full`, which fills the frame and may crop the edges, or `card`, which shows the whole clip with the title above. Left out, Tubewright picks the one that suits the clip's shape.
+- `volume` is for the clip's own sound: 0 is off and 1 is full. It is 1 without a voice and 0.2 with one.
+
+Use your own recordings, or ones you have permission for.
+
+## Looks
+
+![The same opening scene in five styles: chalk, code, big, cartoon and notebook](docs/styles.jpg)
+
+| `style` | Look | Good for |
+| --- | --- | --- |
+| `cartoon` | Drawn people and places. They talk, react and send each other money and letters. The default | Everyday stories |
+| `notebook` | Exercise book page, where a diagram fills in step by step | Explaining step by step |
+| `chalk` | Hand-drawn chalkboard with simple faces | A classroom feel |
+| `code` | Dark code editor, with review comments and a debugger | Developer topics |
+| `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
+
+Put `"style"` inside a scene to mix looks.
+
+In the cartoon style and in clips, `"place"` changes the background: `street`, `day`, `room`, `office`, `servers` or `station`.
+
+![The six places](docs/places.jpg)
+
+A cartoon flow draws each thing as a picture, guessed from its name. To choose, add `"icons"` with one name for each node: `bank`, `phone`, `laptop`, `qr`, `office`, `server`, `database`, `cloud`, `box`, `shop`, `tower`, `lift`, `gate`, `train`, `gamepad`, `tv` or `clock`.
 
 ## Timing
 
@@ -179,22 +226,22 @@ Each voice line says who is speaking and what they say:
 
     {"who": "junior", "say": "Refund कर दो!", "show": "Refund kar do!"}
 
-- **`who`** is `senior`, `junior`, `interviewer` or `vendor`.
+- **`who`** is `senior`, `junior`, `interviewer`, `vendor` or `mummy`.
 - **`say`** is what you hear. Write Hindi words in Devanagari and English words in English letters, because the voice reads them better that way.
-- **`show`** is the caption, in Roman letters. The notebook style and the skits use it.
+- **`show`** is the caption, in Roman letters. It also goes into the subtitle file for YouTube. A scene that already shows the same words leaves it off the screen.
 - **`speed`** and **`pause`** are optional. `"speed": 0.95` suits an explanation.
 
-There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5 and the interviewer 2. To hear another one:
+There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5, the interviewer 2 and Mummy 4. To hear another one:
 
-    npm run reel -- say "App ने retry किया।" --voice 3
+    npm run tube -- say "App ने retry किया।" --voice 3
 
-That saves `out/say.wav`. To use it in a reel, add this at the top of the file:
+That saves `out/say.wav`. To use it in a video, add this at the top of the file:
 
     "voices": {"junior": {"voice": 3, "speed": 1.05}}
 
-**If a word sounds wrong,** try other spellings with `say`. Then add the best one to `src/lexicon.json` to fix it everywhere, or put `"sayAs": {"cache": "कैश"}` in one reel.
+**If a word sounds wrong,** try other spellings with `say`. Then add the best one to `src/lexicon.json` to fix it everywhere, or put `"sayAs": {"cache": "कैश"}` in one video.
 
-**To use your own voice,** record a line and write `"audio": "my-line.wav"` in place of `"say"`. The path starts from the reel's folder.
+**To use your own voice,** record a line and write `"audio": "my-line.wav"` in place of `"say"`. The path starts from the script's folder.
 
 ## Sound effects
 
@@ -204,56 +251,78 @@ Any scene can play `coin`, `ding`, `pop`, `whoosh` or `wrong`:
 
 `volume` is optional.
 
+To play music under the whole video, add this at the top of the file:
+
+    "music": {"file": "my-track.mp3", "volume": 0.12}
+
+It repeats if it is short, and gets quieter while someone speaks. Use only music you may use on YouTube. **A Short longer than one minute with a copyright claim on it is blocked everywhere**, as [YouTube explains](https://support.google.com/youtube/answer/15424877).
+
+## Thumbnail, chapters and description
+
+![Thumbnails for a wide video and a Short](docs/thumbnails.jpg)
+
+    "thumbnail": {"text": "Phone off", "accent": "Paisa aaya!", "tone": "good", "who": "vendor", "mood": "shock", "icon": "bank"}
+
+`mood` is `shock`, `happy` or `puzzled`. `accent` is the coloured line. Keep it to about four words. To make only the thumbnail, run `npm run tube -- thumb <file>`.
+
+Every `chapter` scene starts a chapter, and so does any scene with `"chapter": "Its name"`. `opening` names the part before the first one. YouTube needs at least three chapters of 10 seconds or more, and `check` tells you if yours don't fit. The description in `out/` has them in the form YouTube reads, followed by your `sources` and `hashtags`.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run reel -- setup` | Installs the voice and the browser, once |
-| `npm run reel -- check <file>` | Makes the voice and looks for mistakes, such as text that is too long |
-| `npm run reel -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
-| `npm run reel -- preview <file>` | Opens a live preview. It keeps running, and prints how to stop it |
-| `npm run reel -- render <file>` | Makes the video, cover and caption |
-| `npm run reel -- say "..." --voice 8` | Speaks one line, to test how it sounds |
+| `npm run tube -- setup` | Installs the voice and the browser, once |
+| `npm run tube -- check <file>` | Makes the voice and looks for mistakes, such as text that is too long |
+| `npm run tube -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
+| `npm run tube -- preview <file>` | Opens a live preview, without music. It keeps running, and prints how to stop it |
+| `npm run tube -- thumb <file>` | Makes only the thumbnail |
+| `npm run tube -- render <file>` | Makes the video, thumbnail, subtitles and description |
+| `npm run tube -- say "..." --voice 8` | Speaks one line, to test how it sounds |
 
-Add `--style <name>` to `check`, `stills`, `preview` or `render` to try another look.
+Add `--style <name>` to `check`, `stills`, `preview`, `thumb` or `render` to try another look.
+
+The first render of a video takes about a minute and a half for each minute of video, on a computer with four cores. After that, only the scenes you changed are drawn again.
 
 ## Use it with Claude Code
 
-You don't have to write the file by hand. Open this folder in [Claude Code](https://claude.com/claude-code) and describe the reel, for example: "Make a 30 second reel on why OTPs expire. Open with a cartoon, then use the notebook style." [CLAUDE.md](CLAUDE.md) teaches it the format and the rules. Claude Code is a separate product with its own pricing, and Reelwright works fully without it.
+You don't have to write the file by hand. Open this folder in [Claude Code](https://claude.com/claude-code) and describe the video, for example: "Make a 75 second Short on why the toll gate opens before you pay." [CLAUDE.md](CLAUDE.md) teaches it the format and the rules. Claude Code is a separate product with its own pricing, and Tubewright works fully without it.
 
 Check the facts in any script before you post it, whoever wrote it.
 
-## Before you post
+## Before you upload
 
-- Turn on Instagram's AI label if you use the synthetic voice.
-- Add music inside Instagram, low enough to keep the voice clear.
-- Watch it once on a phone. Text is kept away from Instagram's own buttons, but it is worth a look.
+- **Make each video different.** YouTube can refuse to pay for videos that [look made from a template](https://support.google.com/youtube/answer/1311392). Change the place, people and style, and add your own view or a clip of your own.
+- **Read the AI question in YouTube Studio.** YouTube asks about [realistic AI content](https://support.google.com/youtube/answer/14328491). Cartoons are not realistic, but the voice is synthetic, so decide for each video.
+- **Add the `.srt` file** under Subtitles in YouTube Studio.
+- **Watch it once on a phone.** Text is kept away from YouTube's own buttons, but it is worth a look.
 
 ## Problems
 
 | You see | Do this |
 | --- | --- |
-| "The voice is not installed yet" | Run `npm run reel -- setup` |
+| "The voice is not installed yet" | Run `npm run tube -- setup` |
 | "FFmpeg is missing" or "Python 3.10 or newer is missing" | Install it as in [Quick start](#quick-start), then run setup again |
 | "Fix these first" | The lines below it name the scene and what is wrong |
 | A word is unclear | Lower `speed` on that line, or respell the word. See [Voices](#voices) |
+| The disk is filling up | Delete the folders `scenes`, `clips` and `work` in `.tube/`. They are made again when needed |
 
-For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/issues) with the full message and your reel file.
+For anything else, [open an issue](https://github.com/Divyansh-007/tubewright/issues) with the full message and your script.
 
 ## How it works
 
 1. **Check.** The script is checked for missing fields, long text and unknown names.
 2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Lines you haven't changed are reused.
 3. **Time.** The length of each spoken line sets when everything moves.
-4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures.
-5. **Render.** [HyperFrames](https://github.com/heygen-com/hyperframes) and FFmpeg turn the frames and sound into a video.
+4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures. [HyperFrames](https://github.com/heygen-com/hyperframes) turns each scene into a piece of video.
+5. **Join.** FFmpeg joins the scenes and adds the mixed sound.
 
 | Path | What is there |
 | --- | --- |
-| `examples/` | Reels to learn from and copy |
-| `reels/` | Your own reels. Ignored by Git |
-| `out/` | Finished videos, covers, captions and test pictures. Ignored by Git |
-| `src/styles/` | One file for each look, plus the cartoon people, places and props |
+| `examples/` | Videos to learn from and copy |
+| `videos/` | Your own scripts. Ignored by Git |
+| `out/` | Everything you upload. Ignored by Git |
+| `src/styles/` | The upright looks, plus the people, props and places |
+| `src/wide/` | The wide looks |
 | `src/lexicon.json` | How to say words the voice gets wrong |
 | `src/check.mjs` | The rules a script must pass |
 | `test/` | Tests. Run them with `npm test` |
@@ -263,8 +332,8 @@ For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/is
 Ideas, bug reports and pull requests are welcome. Good places to start:
 
 - a better spelling for a word the voice gets wrong, in `src/lexicon.json`
-- a new person, place or prop, in `src/styles/cartoon-parts.js`
-- a new style, as one file in `src/styles/`
+- a new person or prop in `src/styles/cartoon-parts.js`, or a place in `src/styles/places.js`
+- the `plane` and `call` stories in a wide version
 
 Please run `npm test`, attach a still of anything you drew, and update this page if you changed how something works. New fonts, sounds and artwork need a licence that lets everyone reuse them.
 

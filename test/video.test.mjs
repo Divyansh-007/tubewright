@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import test from 'node:test';
+import {applyTiming, totalFrames} from '../src/timing.mjs';
+import {checkScript, checkTiming, placeNames, sceneNames, setNames, soundNames, styleNames, wideStyles} from '../src/check.mjs';
+import {drawFrame, styles} from '../src/draw.js';
+import {drawThumb} from '../src/thumb.js';
+import {clipBox} from '../src/clip.js';
+import {chapters, checkChapters, description, subtitles} from '../src/publish.mjs';
+import {props} from '../src/styles/cartoon-parts.js';
+
+const source = JSON.parse(fs.readFileSync(new URL('../examples/stale-cache.json', import.meta.url), 'utf8'));
+const spoken = source.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 2}));
+
+test('voice lines set the timing', () => {
+  const video = applyTiming({scenes: [{type: 'x', a: {at: 'v1+10'}, voice: [{}, {pause: 5}]}]}, [{sec: 1}, {sec: 2}]);
+  const [s] = video.scenes;
+  assert.deepEqual(s.voice.map((v) => [v.at, v.len]), [[4, 30], [43, 60]]);
+  assert.equal(s.a.at, 53);
+  assert.equal(s.frames, 113);
+});
+test('a time that points at a missing voice line is refused', () => {
+  assert.throws(() => applyTiming({scenes: [{at: 'v3', voice: [{}]}]}, [{sec: 1}]), /not a voice line/);
+});
+for (const style of styleNames) test(`the example passes and every frame draws in the ${style} style`, () => {
+  assert.deepEqual(checkScript(source), []);
+  const video = applyTiming({...source, style}, spoken);
+  assert.deepEqual(checkTiming(video).filter((e) => !e.includes('limit is')), []);
+  for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
+});
+test('the same frame is always drawn the same', () => {
+  const video = applyTiming(source, spoken);
+  const a = drawFrame(video, 200);
+  drawFrame(video, 10);
+  assert.equal(drawFrame(video, 200), a);
+});
+test('script text cannot add markup', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].line1 = '<img src=x>';
+  for (const style of styleNames) assert.doesNotMatch(drawFrame(applyTiming({...bad, style}, spoken), 5), /<img/i);
+});
+test('a scene can have its own style', () => {
+  assert.deepEqual(Object.keys(styles.short), styleNames);
+  const mixed = structuredClone(source);
+  mixed.style = 'code';
+  mixed.scenes[0].style = 'big';
+  const video = applyTiming(mixed, spoken);
+  assert.match(drawFrame(video, 0), /Anton/);
+  assert.match(drawFrame(video, video.scenes[0].frames), /Fira Code/);
+  mixed.scenes[1].style = 'neon';
+  assert.match(checkScript(mixed).join(), /neon/);
+});
+test('the skit draws in the cartoon style and is refused elsewhere', () => {
+  const skit = JSON.parse(fs.readFileSync(new URL('../examples/lost-phone.json', import.meta.url), 'utf8'));
+  assert.deepEqual(checkScript(skit), []);
+  const video = applyTiming(skit, skit.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(video), []);
+  for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  assert.match(checkScript({...skit, style: 'big'}).join(), /cartoon style/);
+});
+test('the plane skit and the comparison draw, and mistakes in them are named', () => {
+  const pair = JSON.parse(fs.readFileSync(new URL('../examples/put-or-patch.json', import.meta.url), 'utf8'));
+  pair.scenes.unshift({type: 'skit', set: 'plane', style: 'cartoon', code: '123 456', codeAt: 10, loginAt: 'v1', voice: [{who: 'senior', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]});
+  assert.deepEqual(checkScript(pair), []);
+  const video = applyTiming(pair, pair.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(video), []);
+  for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  delete pair.scenes[0].code;
+  pair.scenes[1].style = 'big';
+  assert.match(checkScript(pair).join(), /missing code.*notebook style/);
+  delete pair.scenes[1].rows;
+  assert.match(checkScript(pair).join(), /missing rows/);
+});
+test('the call skit draws, and a missing part is named', () => {
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'call', message: 'Switched off hai', askAt: 'v1', voice: [{who: 'senior', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
+  assert.deepEqual(checkScript(skit), []);
+  const video = applyTiming(skit, skit.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(video), []);
+  for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  delete skit.scenes[0].message;
+  assert.match(checkScript(skit).join(), /missing message/);
+});
+test('the README covers every style, scene, set, place, prop, sound and example, and its sample video works', () => {
+  const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'), readme = read('../README.md');
+  const examples = fs.readdirSync(new URL('../examples', import.meta.url));
+  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...placeNames, ...Object.keys(props), ...examples.filter((e) => e.endsWith('.json')).map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
+  assert.ok(readme.includes(`Version ${JSON.parse(read('../package.json')).version.replace(/\.0$/, '')}.`), 'README.md has an old version');
+  const samples = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(samples.length, 1);
+  assert.deepEqual(checkScript(samples[0]), []);
+});
+test('an unknown sound is refused', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].sfx = [{at: 0, sound: 'boom'}];
+  assert.match(checkScript(bad).join(), /boom/);
+});
+test('mistakes are explained', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].line2 = 'x'.repeat(30);
+  bad.scenes[2].messages[0].to = 9;
+  const errors = checkScript(bad).join('\n');
+  assert.match(errors, /limit 19/);
+  assert.match(errors, /node that does not exist/);
+});
+test('the word list respells whole words only, per voice', {skip: !fs.existsSync(new URL('../.tube/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
+  const code = `import sys; sys.path.insert(0, "src"); from voice import respell
+L = {"app": "A", "retry": {"default": "D", "8": "E"}}
+print(respell("App happy Retry", L, 8), respell("retry", L, 5))`;
+  const r = spawnSync('.tube/venv/bin/python', ['-c', code], {encoding: 'utf8'});
+  assert.equal(r.stdout.trim(), 'A happy E D', r.stderr);
+});
+
+const read = (name) => JSON.parse(fs.readFileSync(new URL(`../examples/${name}.json`, import.meta.url), 'utf8'));
+const time = (v, sec = 2) => applyTiming(v, v.scenes.flatMap((s) => s.voice ?? []).map(() => ({file: 'x.wav', sec})));
+const drawsAll = (v, step = 1) => { for (let f = 0; f < totalFrames(v); f += step) assert.doesNotMatch(drawFrame(v, f), /NaN|undefined|Infinity/, `frame ${f}`); };
+
+for (const style of wideStyles) test(`the wide example draws every frame in the ${style} style`, () => {
+  const wide = read('upi-andar');
+  assert.deepEqual(checkScript(wide), []);
+  for (const s of wide.scenes) if (s.type !== 'skit') s.style = style;
+  wide.scenes.push({type: 'hook', style, line1: 'a', line2: 'b', alerts: [{at: -20, from: 'x', big: '1', small: 'y'}, {at: 'v0', from: 'x', big: '2', small: 'y'}], voice: [{who: 'mummy', say: 'a'}]});
+  assert.deepEqual(checkScript(wide), []);
+  drawsAll(time(wide));
+});
+for (const style of wideStyles) test(`the longer Short draws in the ${style} style`, () => {
+  const v = {...read('lift'), style};
+  assert.deepEqual(checkScript(v), []);
+  assert.deepEqual(checkTiming(time(v)), []);
+  drawsAll(time(v));
+});
+test('every place and prop draws, upright and wide', () => {
+  for (const place of placeNames) for (const name of ['lift', 'upi-andar']) drawsAll(time({...read(name), place, scenes: read(name).scenes.map((s) => ({...s, place}))}), 40);
+  for (const icon of Object.keys(props)) for (const format of ['short', 'wide']) assert.doesNotMatch(drawThumb({format, thumbnail: {text: 'a', accent: 'b', icon}}), /NaN|undefined|Infinity/, icon);
+});
+test('a Short may last 3 minutes and a wide video longer', () => {
+  const scene = {type: 'punch', lead: 'a', term: 'b', lines: ['c'], cta: 'd', ctaAt: 0, seconds: 179};
+  assert.deepEqual(checkTiming(applyTiming({scenes: [scene]}, [])), []);
+  assert.match(checkTiming(applyTiming({scenes: [{...scene, seconds: 181}]}, [])).join(), /limit is 180s for a Short/);
+  assert.deepEqual(checkTiming(applyTiming({format: 'wide', scenes: [{...scene, seconds: 600}]}, [])), []);
+});
+test('chapters follow YouTube rules and go in the description', () => {
+  const v = {format: 'wide', opening: 'Start', description: 'About', scenes: [{type: 'punch', seconds: 12}, {type: 'chapter', title: 'One', seconds: 2}, {type: 'punch', seconds: 58}, {type: 'end', chapter: 'Next', seconds: 12}].map((s) => ({voice: [], ...s}))};
+  const timed = applyTiming(v, []);
+  assert.deepEqual(chapters(timed), [{sec: 0, name: 'Start'}, {sec: 12, name: 'One'}, {sec: 72, name: 'Next'}]);
+  assert.deepEqual(checkChapters(timed), []);
+  assert.equal(description(timed), 'About\n\n00:00 Start\n00:12 One\n01:12 Next');
+  timed.scenes[0].frames = 90;
+  assert.match(checkChapters(timed).join(), /"Start" lasts 3.0s/);
+});
+test('subtitles use the video clock', () => {
+  const v = applyTiming({scenes: [{voice: [{show: 'ek'}]}, {voice: [{show: 'do'}, {}]}]}, [{sec: 1}, {sec: 1}, {sec: 1}]);
+  assert.equal(subtitles(v), '1\n00:00:00,133 --> 00:00:01,133\nek\n\n2\n00:00:01,600 --> 00:00:02,600\ndo\n');
+});
+test('a clip keeps its shape inside the frame', () => {
+  for (const wide of [true, false]) for (const ratio of [.46, 1, 1.78, 2.4]) {
+    const b = clipBox({ratio, fit: 'card'}, wide);
+    assert.ok(Math.abs(b.w / b.h - ratio) < .02 && b.x >= 0 && b.x + b.w <= (wide ? 1920 : 1080), `${ratio}`);
+  }
+});
+test('mistakes that only a YouTube video can have are named', () => {
+  const wide = read('upi-andar');
+  assert.match(checkScript({...wide, style: 'chalk'}).join(), /only works upright/);
+  assert.match(checkScript({...wide, title: 'a <b>'}).join(), /does not allow/);
+  assert.match(checkScript({...wide, place: 'moon'}).join(), /moon/);
+  assert.match(checkScript({...wide, format: 'short'}).join(), /only wide videos/);
+  assert.match(checkScript({...wide, format: 'square'}).join(), /square/);
+  assert.match(checkScript({...wide, thumbnail: {accent: 'x'}}).join(), /needs "text"/);
+});
