@@ -1,7 +1,7 @@
 node_modules
-.reel
+.tube
 out
-reels
+videos
 .env
 __pycache__
 .DS_Store

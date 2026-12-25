@@ -1,0 +1,38 @@
+{
+ "format": "short",
+ "title": "Drift lambi kaise karein",
+ "handle": "@yourpage",
+ "scenes": [
+  {
+   "type": "clip",
+   "file": "media/drift.mp4",
+   "start": 0.5,
+   "title": "Drift lambi karo",
+   "labels": [
+    {
+     "at": "v0",
+     "text": "Mod se pehle brake"
+    },
+    {
+     "at": "v1",
+     "text": "Ab ulta steer",
+     "tone": "good"
+    }
+   ],
+   "voice": [
+    {
+     "who": "junior",
+     "say": "मोड़ से थोड़ा पहले, हल्का brake।",
+     "show": "Mod se thoda pehle, halka brake."
+    },
+    {
+     "who": "junior",
+     "say": "अब उल्टा steer, और gas मत छोड़ो।",
+     "pause": 10,
+     "show": "Ab ulta steer, aur gas mat chhodo."
+    }
+   ],
+   "hold": 20
+  }
+ ]
+}

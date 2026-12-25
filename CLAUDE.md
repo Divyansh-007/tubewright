@@ -1,43 +1,63 @@
 # Notes for Claude
 
-One reel is one JSON file. Write JSON first. Change `src/` only when a reel needs a new kind of scene.
+One video is one JSON file. Write JSON first. Change `src/` only when a video needs a new kind of scene.
+
+`"format"`: `short` (default, upright 1080x1920, up to 180 seconds) or `wide` (1920x1080, up to 20 minutes).
 
 ## Scenes (30 frames = 1 second)
-- `hook`: line1, line2, up to 2 alerts {at, from, big, small, tone?}. The second alert is bad news unless it has `tone: "good"`. It must be readable on frame 0, so give the first alert `at: -20`.
-- `talk`: question, answer, answerAt, stamp {at, big, small}.
-- `flow`: 2 or 3 nodes, up to 7 messages {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
+- `hook`: line1, line2, up to 2 alerts {at, from, big, small, tone?}. The second alert is bad news unless it has `tone: "good"`. It must be readable on frame 0, so give the first alert `at: -20`. `icon` puts a prop beside the person, who then holds no phone.
+- `talk`: question, answer, answerAt, stamp {at, big, small}. In the cartoon style the first two different people in `voice` ask and answer.
+- `flow`: 2 or 3 nodes (up to 4 when wide), up to 7 messages (12 when wide or notebook) {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
+- `steps`, cartoon and notebook: title, items {at, text, tone}. Up to 5, or 6 when wide.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
-- `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
-- `skit` with `"set": "plane"`: someone logs in with airplane mode on. code, codeAt, loginAt, app. The default set is `stall`.
-- `skit` with `"set": "call"`: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
-- `compare`, notebook only: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
+- `compare`, notebook only when upright: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
+- `clip`: your own video or picture. file (from the script's folder), start (seconds), title, labels {at, text, tone}, fit (`full` or `card`), volume of its own sound.
+- `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Leave out phoneOffAt, shockAt or bankAt to skip that part.
+- `skit` with `"set": "plane"`, upright only: someone logs in with airplane mode on. code, codeAt, loginAt, app.
+- `skit` with `"set": "call"`, upright only: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
+- `chapter`, wide only: title. Numbers itself and starts a YouTube chapter. Any scene can start one with `"chapter": "name"`.
+- `end`, wide only: line, next, cta. 5 to 20 seconds, with empty frames for YouTube's end screen.
 - tone: plain, warn, bad, good.
 - Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
+- `seconds` is the shortest a scene may be. Without voice lines it is the length.
 
-A shape that works: hook > talk > flow showing the failure > flow showing the fix > punch. Keep it 20 to 35 seconds, with one idea and one ask.
+Shapes that work:
+- Short, 60 to 90 seconds: hook > talk (the obvious answer proved wrong) > flow or steps (what really happens) > one more twist > punch with the technical name.
+- Wide: cold open > chapter > flow > talk > chapter > steps or compare > punch > end.
 
-## Styles
-- `"style"`: chalk (default), code, big, cartoon or notebook. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
-- Each style is one file in `src/styles/` that draws all four scene types, and is listed in `src/draw.js` and `src/check.mjs`. Text sizes come from `fit`, so check long text with `stills`.
-- In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop, tower. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
-- The notebook style shows the reel's `headline` on every talk, flow and compare scene, unless the scene has its own. Give each voice line a `show`: it becomes the captions. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead. It takes up to 12 messages.
-- People, places and props for cartoons are in `src/styles/cartoon-parts.js`. Add new ones there so every reel can use them.
+## Looks
+- `"style"`: cartoon (default), notebook, chalk, code or big. Wide videos have cartoon and notebook only. Set it on the video, or on a scene to mix. `--style` tries a whole video in one look.
+- `"place"`, cartoon and clip: street, day, room, office, servers, station. Set it on the video or a scene. The skits `plane` and `call` have their own place.
+- YouTube can refuse to pay for videos that look made from a template. Change place, people, style and order from video to video, and add the creator's own view, demo or clip.
+- Upright styles are in `src/styles/`, wide ones in `src/wide/`. Both are listed in `src/draw.js`. Text sizes come from `fit`, so check long text with `stills`.
+- A cartoon flow draws each node as a prop, guessed from its name. Override with `icons`: any name in `props`. A message with `coin: true` sends money, so use it only where money really moves.
+- The notebook style shows the `headline` on every talk, flow and compare scene, unless the scene has its own. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead.
+- People and props are in `src/styles/cartoon-parts.js`, places in `src/styles/places.js`. Add new ones there so every video can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 
 ## Voice
-- Each scene has `voice`: a list of {who, say, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor.
+- Each scene has `voice`: a list of {who, say, show?, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor, mummy.
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
+- `show` is the caption in Roman letters. It is also written to the `.srt` file, so give every line one. It stays off the screen when the scene already shows the same words.
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Give explanations room. In the scene that shows the fix, use `speed: 0.95` and `pause: 14` so each step lands before the next one.
 - Short lines blur first when sped up. Keep them at `speed: 1` or lower, and listen to them.
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
+## What goes to YouTube
+- `title` (100 characters or fewer), `description`, `sources`, `hashtags`, `opening` (name of the first chapter). `render` writes them to `out/<name>.txt`, with chapters.
+- `thumbnail`: text, accent, tone, who, mood (shock, happy or puzzled), icon, place. Four words or fewer in total read best. The `thumb` command makes only this.
+- `music`: {file, volume}. It drops under the voice. Use only music with a licence for YouTube: a Short over one minute with a copyright claim is blocked.
+
 ## Rules
-- Update `README.md` in the same commit as any change a user would notice: a style, scene, field, sound, command, example or requirement. Replace the pictures in `docs/` if the look changed.
+- Update `README.md` in the same commit as any change a user would notice: a style, scene, place, prop, field, sound, command, example or requirement. Replace the pictures in `docs/` if the look changed.
 - On-screen text is Hinglish in Roman script, short and spoken.
 - The technical content must be correct. Never invent numbers or claims about the creator's own work.
-- Keep text between y 230 and 1440. Below y 900 keep the right 230 px clear, because Instagram's buttons sit there.
+- Upright: keep text between y 230 and 1440. Below y 900 keep the right 230 px clear, because the Shorts buttons sit there.
+- Wide: keep text above y 1040, because YouTube's controls sit below. Captions are centred on y 972.
 - Run `check`, then look at `stills` of the busiest moments, before `render`.
-- `src/draw.js` and `src/styles/` run in the browser and must draw any frame from its number alone: no clocks, no Math.random().
+- `src/draw.js`, `src/clip.js`, `src/thumb.js`, `src/styles/` and `src/wide/` run in the browser and must draw any frame from its number alone: no clocks, no Math.random().
+- `render` keeps each finished scene in `.tube/scenes/` and draws only the ones that changed. Any change to the drawing code redraws everything.
 - Do not add GSAP. Its licence is not open source.
-- `.reel/` and `out/` are generated. Never edit them.
+- `.tube/` and `out/` are generated. Never edit them.
+- This kit began as a copy of Reelwright, which makes Instagram Reels. Changes here do not go there by themselves.

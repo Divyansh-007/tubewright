@@ -32,3 +32,12 @@ export const fit = (text, {w, h, max, lead = 1.1, advance}) => {
 // Character widths of the Anton font at size 1, which are far from even. Capitals only.
 const anton = {' ': 0.23, I: 0.24, '.': 0.24, ',': 0.25, '!': 0.24, ':': 0.25, "'": 0.22, '-': 0.32, 1: 0.34, M: 0.76, W: 0.72};
 export const antonAdvance = (c) => anton[c] ?? 0.51;
+
+// The caption being spoken now. It is left out when the screen already says the same thing.
+const bare = (t) => String(t ?? '').toLowerCase().replace(/[^a-z0-9₹]+/g, ' ').trim();
+export const captionNow = (s, f) => {
+  const v = (s.voice ?? []).find((v) => v.show && f >= v.at - 2 && f < v.at + v.len + 5);
+  if (!v) return '';
+  const shown = [`${s.line1} ${s.line2}`, s.question, s.answer, `${s.stamp?.big} ${s.stamp?.small}`, `${s.lead} ${s.term}`, s.lines?.join(' '), s.cta, s.title].map(bare);
+  return shown.some((t) => t && t.includes(bare(v.show))) ? '' : v.show;
+};
