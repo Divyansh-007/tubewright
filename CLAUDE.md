@@ -18,6 +18,9 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`, upright only: someone logs in with airplane mode on. code, codeAt, loginAt, app.
 - `skit` with `"set": "call"`, upright only: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
+- `screen`, in cartoon, notebook and upright big: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
+- `host`: a list of {at, mood} for the large host. Moods: explain, point, shock, think, wink, no. Works in `screen` and in every notebook scene except `clip`, where it replaces the small people. The host moves only when `senior` speaks, so keep the small people for conversations. `hostLook` on the video picks senior (default) or young.
+- `step`: "2/4" or "2/4 Laptop", for `screen` and notebook scenes. Use the same total in every scene that has one.
 - `chapter`, wide only: title. Numbers itself and starts a YouTube chapter. Any scene can start one with `"chapter": "name"`.
 - `end`, wide only: line, next, cta. 5 to 20 seconds, with empty frames for YouTube's end screen.
 - tone: plain, warn, bad, good.
@@ -36,13 +39,13 @@ Shapes that work:
 - A cartoon flow draws each node as a prop, guessed from its name. Override with `icons`: any name in `props`. A message with `coin: true` sends money, so use it only where money really moves.
 - The notebook style shows the `headline` on every talk, flow and compare scene, unless the scene has its own. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead.
 - In a wide cartoon, whoever is speaking stands on the left. `who` on a scene keeps one person there.
-- People and props are in `src/styles/cartoon-parts.js`, places in `src/styles/places.js`. Add new ones there so every video can use them.
+- People and props are in `src/styles/cartoon-parts.js`, places in `src/styles/places.js`, the host in `src/styles/host.js` and the screens in `src/styles/screen.js`. Add new ones there so every video can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 
 ## Voice
 - Each scene has `voice`: a list of {who, say, show?, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor, mummy.
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
-- `show` is the caption in Roman letters. It is also written to the `.srt` file, so give every line one. It stays off the screen when the scene already shows the same words.
+- `show` is the caption in Roman letters. It is also written to the `.srt` file, so give every line one. It stays off the screen when the scene already shows the same words. Put *stars* around one key word to box it in `screen` scenes, upright notebook scenes and skits. Elsewhere, and in the `.srt`, the stars are dropped.
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Keep it moving: viewers complained about silence between lines. Lines are already about 0.2 s apart, so leave `pause` out of conversation. Before a new step, a reveal or a joke use 2 to 5. Give the last scene `hold: 16`.
 - Give explanations room with `speed: 0.95`, not with silence.

@@ -1,4 +1,5 @@
 // The words that go with a video: subtitles, chapters and the description, in the forms YouTube reads.
+import {unstarred} from './styles/kit.js';
 import {FPS} from './timing.mjs';
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -8,7 +9,7 @@ const clock = (sec) => { const s = Math.floor(sec), h = Math.floor(s / 3600); re
 // Every spoken line that has a caption.
 export const subtitles = (video) => {
   let from = 0;
-  const lines = video.scenes.flatMap((s) => { const start = from; from += s.frames; return s.voice.filter((v) => v.show).map((v) => ({from: (start + v.at) / FPS, to: (start + v.at + v.len) / FPS, text: v.show})); });
+  const lines = video.scenes.flatMap((s) => { const start = from; from += s.frames; return s.voice.filter((v) => v.show).map((v) => ({from: (start + v.at) / FPS, to: (start + v.at + v.len) / FPS, text: unstarred(v.show)})); });
   return lines.map((l, i) => `${i + 1}\n${stamp(l.from)} --> ${stamp(l.to)}\n${l.text}\n`).join('\n');
 };
 

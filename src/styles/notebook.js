@@ -1,12 +1,12 @@
 // Notebook: an exercise book page. The headline stays on top, one drawing changes in the middle, and people stand below and talk.
-import {clamp, esc, fit, last, ramp, svg, talkOf} from './kit.js';
-import {at, back, key, line, person, propFor, props} from './cartoon-parts.js';
+import {balooAdvance as advance, esc, fit, last, ramp, spokenWords, stepTag, svg, talkOf} from './kit.js';
+import {at, back, line, person, propFor, props} from './cartoon-parts.js';
+import {host} from './host.js';
+import {screenScene} from './screen.js';
 
 const C = {ink: '#1d2a4d', dim: '#64719a', paper: '#fbfcff', rule: '#d5e1f7', margin: '#ff9aa8', yellow: '#ffe14a', blue: '#2563eb'};
 const tones = {bad: ['#d92f3a', '#ffe4e6'], good: ['#0d8a57', '#d8f7e6'], warn: ['#a85f00', '#ffefc9']};
 const tone = (t) => tones[t] ?? [C.ink, '#eaf1ff'];
-const wide = {m: .84, w: .78, M: .79, W: .85, i: .27, j: .28, l: .28, I: .29, t: .39, r: .4, f: .42, 1: .38, ' ': .2, '.': .21, ',': .22, '!': .29, ':': .24, "'": .2, '-': .36};
-const advance = (c) => wide[c] ?? (/[A-Z]/.test(c) ? .64 : .57);
 const width = (t, size) => [...t].reduce((a, c) => a + advance(c), 0) * size;
 const LEAD = 1.12;
 const rows = (t, o) => fit(t, {lead: LEAD, advance, ...o});
@@ -32,19 +32,16 @@ const headline = (t, f, {cx = 540, y = 340, h = 170, max = 82, w = 940, from = -
 const caption = (s, f) => {
   const v = (s.voice ?? []).find((v) => v.show && f >= v.at - 2 && f < v.at + v.len + 5);
   if (!v) return '';
-  const said = v.show.split(/\s+/), share = v.show.length / Math.ceil(v.show.length / 24), groups = [];
-  let used = 0;
-  for (const w of said) { (groups[Math.floor((used + w.length / 2) / share)] ??= []).push(w); used += w.length + 1; }
-  const all = groups.flat(), total = all.join('').length + all.length, now = clamp((f - v.at) / v.len) * total;
-  let t = 0, g = 0, active = 0;
-  groups.forEach((words, i) => words.forEach((w, j) => { if (now >= t) { g = i; active = j; } t += w.length + 1; }));
-  const text = groups[g].join(' '), size = Math.min(56, 700 / width(text, 1)), w = width(text, size) + 56;
+  const {words, active} = spokenWords(v, f);
+  const text = words.map((k) => k.t).join(' '), size = Math.min(56, 700 / width(text, 1)), w = width(text, size) + 56;
   let x = 465 - w / 2 + 28;
-  return `${card(465 - w / 2, 966, w, 80, C.rule)}${groups[g].map((word, j) => { const out = row(word, x, 1006, size, j === active ? C.blue : C.ink, 'start'); x += width(`${word} `, size); return out; }).join('')}`;
+  return `${card(465 - w / 2, 966, w, 80, C.rule)}${words.map((k, j) => { const out = `${k.key && j <= active ? `<rect x="${x - 8}" y="974" width="${width(k.t, size) + 16}" height="64" rx="10" fill="${C.yellow}"/>` : ''}${row(k.t, x, 1006, size, j === active ? C.blue : C.ink, 'start')}`; x += width(`${k.t} `, size); return out; }).join('')}`;
 };
 
+const tag = {ink: C.ink, fill: C.blue, on: '#fff'};
 const order = ['junior', 'interviewer', 'vendor', 'senior'];
 const people = (s, f) => {
+  if (s.host) return host(f, {x: 440, y: 1424, s: .87, moods: s.host, look: s.hostLook, talk: talkOf(s, 'senior').some(([a, b]) => f >= a + 1 && f < b - 2)});
   const here = order.filter((w) => ['junior', 'senior'].includes(w) || s.voice?.some((v) => v.who === w)), gap = [380, 380, 380, 250, 200][here.length], x = (i) => 465 + (i - (here.length - 1) / 2) * gap;
   const live = last(s.voice ?? [], f)?.who ?? 'senior', focus = here.indexOf(live);
   return line('M90 1442 H840', C.ink, 7) + here.map((who, i) => {
@@ -53,8 +50,10 @@ const people = (s, f) => {
     return person(f, {who, x: x(i), y: 1186, s: .42, legs: true, left: side < 0 ? hand : rest, right: side < 0 ? rest : hand, bendL: side < 0 && lift ? -40 : 40, bendR: side > 0 && lift ? 40 : -40, turn: talk ? side * .5 : Math.sign(focus - i) * .75, talk, brow: talk ? .3 : 0});
   }).join('');
 };
-const page = (s, f, inner) => svg(`${paper}${inner}${caption(s, f)}${people(s, f)}`);
-const top = (s, f) => s.headline ? headline(s.headline, f) : '';
+const page = (s, f, inner) => svg(`${paper}${s.step ? stepTag(s.step, tag) : ''}${inner}${s.host ? people(s, f) + caption(s, f) : caption(s, f) + people(s, f)}`);
+// The handle or a step tag above pushes the headline down a little.
+const low = (s) => s.step || s.host ? {y: 368, h: 140} : {};
+const top = (s, f) => s.headline ? headline(s.headline, f, low(s)) : '';
 
 const note = (f, from, x, y, w, h, color, r, inner) => f < from ? '' : at(x + w / 2, y + h / 2, `<path d="M${-w / 2} ${-h / 2} H${w / 2} V${h / 2 - 34} L${w / 2 - 40} ${h / 2} H${-w / 2}Z" fill="${color}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${w / 2} ${h / 2 - 34} H${w / 2 - 40} V${h / 2}Z" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><rect x="-60" y="${-h / 2 - 18}" width="120" height="34" fill="#b9d3ff" opacity=".85"/>${inner}`, pop(f, from), r);
 
@@ -107,11 +106,13 @@ const punch = (s, f) => page(s, f, `${write(s.lead, {x: 540, y: 335, w: 900, h: 
 const stepRow = (it, i, live, x, y, w, h, f) => { const [ink, fill] = tone(it.tone); return `<g opacity="${ramp(f, it.at, 6)}">${card(x, y, w, h, live ? C.blue : ink, it.tone ? fill : '#fff')}<circle cx="${x + h / 2 + 4}" cy="${y + h / 2}" r="${h * .32}" fill="${live ? C.blue : C.ink}"/>${write(i + 1, {x: x + h / 2 + 4, y: y + h / 2, w: h, h: h * .6, max: 56, color: '#fff'})}${write(it.text, {x: x + (w + h) / 2, y: y + h / 2, w: w - h - 50, h: h - 14, max: 60, color: ink})}</g>`; };
 const steps = (s, f) => {
   const rh = Math.min(130, 480 / s.items.length), now = s.items.findLastIndex((i) => f >= i.at);
-  return page(s, f, `${headline(s.title, f)}${s.items.map((it, i) => f < it.at ? '' : stepRow(it, i, i === now, 80, 450 + i * rh, 920, rh - 14, f)).join('')}`);
+  return page(s, f, `${headline(s.title, f, low(s))}${s.items.map((it, i) => f < it.at ? '' : stepRow(it, i, i === now, 80, 450 + i * rh, 920, rh - 14, f)).join('')}`);
 };
 
-export {C, arrow, card, headline, note, pop, stepRow, tone, width, write};
+const screen = screenScene(() => ({back: paper, step: tag, caption: {advance, ink: C.ink, box: C.yellow, boxInk: C.ink}}));
+
+export {C, advance, arrow, card, headline, note, pop, stepRow, tag, tone, width, write};
 export const background = C.paper;
 export const text = `color:${C.ink};font-family:'Baloo 2';font-weight:700`;
 export const dim = () => C.dim;
-export const types = {hook, talk, flow, punch, compare, steps};
+export const types = {hook, talk, flow, punch, compare, steps, screen};

@@ -39,5 +39,48 @@ export const captionNow = (s, f) => {
   const v = (s.voice ?? []).find((v) => v.show && f >= v.at - 2 && f < v.at + v.len + 5);
   if (!v) return '';
   const shown = [`${s.line1} ${s.line2}`, s.question, s.answer, `${s.stamp?.big} ${s.stamp?.small}`, `${s.lead} ${s.term}`, s.lines?.join(' '), s.cta, s.title].map(bare);
-  return shown.some((t) => t && t.includes(bare(v.show))) ? '' : v.show;
+  return shown.some((t) => t && t.includes(bare(v.show))) ? '' : unstarred(v.show);
+};
+
+// Character widths of the Baloo 2 font at size 1.
+const baloo = {m: .84, w: .78, M: .79, W: .85, i: .27, j: .28, l: .28, I: .29, t: .39, r: .4, f: .42, 1: .38, ' ': .2, '.': .21, ',': .22, '!': .29, ':': .24, "'": .2, '-': .36};
+export const balooAdvance = (c) => baloo[c] ?? (/[A-Z]/.test(c) ? .64 : .57);
+
+// The words of a line's caption. In "Phone ne *khud* bataya", khud is a key word.
+export const captionWords = (show) => {
+  let on = false;
+  return String(show).trim().split(/\s+/).map((w) => { const stars = w.split('*').length - 1, key = on || stars > 0; if (stars % 2) on = !on; return {t: w.replaceAll('*', ''), key}; }).filter((w) => w.t);
+};
+export const unstarred = (show) => captionWords(show).map((w) => w.t).join(' ');
+// The few words on screen at frame f, each with the frame it is spoken at. per is about how many letters to show at once.
+export const spokenWords = (v, f, per = 24) => {
+  const list = captionWords(v.show), letters = list.reduce((a, w) => a + w.t.length + 1, -1), share = letters / Math.ceil(letters / per), groups = [];
+  let used = 0;
+  for (const w of list) { (groups[Math.floor((used + w.t.length / 2) / share)] ??= []).push({...w, at: v.at + used / (letters + 1) * v.len}); used += w.t.length + 1; }
+  const shown = groups.filter(Boolean), group = shown.findLast((g) => f >= g[0].at) ?? shown[0];
+  return {words: group, active: Math.max(0, group.findLastIndex((w) => f >= w.at))};
+};
+// Large caption that grows word by word. The key word gets a box when it is spoken, and words still to come are faint.
+export const live = (v, f, {x, y, w, h, max, advance, lead = 1.2, ink, box, boxInk, caps, outline = '', per = 26, still}) => {
+  const {words} = spokenWords(v, f, per), text = words.map((k) => caps ? k.t.toUpperCase() : k.t), {size, lines} = fit(text.join(' '), {w, h, max, lead, advance}), wide = (t) => [...t].reduce((a, c) => a + advance(c), 0) * size;
+  let n = 0;
+  return lines.map((l, row) => {
+    const cy = y + (row - (lines.length - 1) / 2) * size * lead;
+    let left = x - wide(l) / 2;
+    return l.split(' ').map((t) => {
+      const k = words[n++], tw = wide(t), p = still ? 1 : ramp(f, k.at - 2, 6), cx = left + tw / 2, mark = k.key && (still || f >= k.at - 2);
+      left += wide(`${t} `);
+      return `<g transform="translate(${cx} ${cy + (1 - p) * 14})">${mark ? `<rect x="${-tw / 2 - size * .14}" y="${-size * .56}" width="${(tw + size * .28) * p}" height="${size * 1.1}" rx="${size * .12}" fill="${box}" ${outline ? 'stroke="#1c120d" stroke-width="8"' : ''}/>` : ''}<text y="${size * (caps ? .39 : .33)}" font-size="${size}" text-anchor="middle" fill="${mark ? boxInk : ink}" opacity="${.2 + .8 * p}" ${mark ? '' : outline}>${esc(t)}</text></g>`;
+    }).join('');
+  }).join('');
+};
+// Where we are in the story: "2/4" or "2/4 Server". Its right end is at x.
+export const stepTag = (step, {x = 1000, y = 256, ink, fill, on}) => {
+  const [, now, all, name = ''] = step.match(/^(\d)\/(\d)(?: (.+))?$/), label = `${now}/${all}${name && ` ${name}`}`, w = [...label].reduce((a, c) => a + balooAdvance(c), 0) * 32 + 34;
+  let left = x - w - (all - 1) * 34;
+  return Array.from({length: Number(all)}, (_, i) => {
+    const here = i + 1 === Number(now), wide = here ? w : 24, at = left;
+    left += wide + 10;
+    return `<rect x="${at}" y="${y - (here ? 24 : 8)}" width="${wide}" height="${here ? 48 : 16}" rx="${here ? 14 : 8}" fill="${here ? fill : ink}" opacity="${here || i + 1 < now ? 1 : .3}"/>${here ? `<text x="${at + w / 2}" y="${y + 11}" font-size="32" font-family="'Baloo 2'" font-weight="700" text-anchor="middle" fill="${on}">${esc(label)}</text>` : ''}`;
+  }).join('');
 };

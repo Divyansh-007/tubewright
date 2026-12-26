@@ -20,7 +20,7 @@ Tubewright is for people who explain things in Hinglish on YouTube. You write wh
 
 It began as a copy of [Reelwright](https://github.com/Divyansh-007/reelwright), which makes Instagram Reels. The Shorts part comes from there. Wide videos, clips, chapters and thumbnails are new here.
 
-Version 0.2. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
+Version 0.3. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first video](#your-first-video) · [Short or wide](#short-or-wide) · [Scenes](#scenes) · [Your own clips](#your-own-clips) · [Looks](#looks) · [Timing](#timing) · [Voices](#voices) · [Sound](#sound-effects) · [Thumbnail and chapters](#thumbnail-chapters-and-description) · [Commands](#commands) · [Before you upload](#before-you-upload) · [Problems](#problems) · [How it works](#how-it-works) · [Licence](#licence)
 
@@ -63,6 +63,7 @@ Everything appears in `out/`:
 | `examples/stale-cache.json` | A full explainer that works in every upright style |
 | `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
 | `examples/skits.json` | The two other acted stories: a plane and a phone call |
+| `examples/incognito.json` | The host, all three screens, word-by-word captions and step tags, in a mix of three styles |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
 ## Your first video
@@ -130,6 +131,7 @@ These settings go at the top of the file, beside `scenes`:
 | `handle` | Your channel name, shown in every scene |
 | `headline` | The line that stays on top in the notebook style |
 | `title`, `description`, `sources`, `hashtags`, `thumbnail`, `opening` | What you upload with the video. See [Thumbnail, chapters and description](#thumbnail-chapters-and-description) |
+| `hostLook` | Who the [host](#the-host) is: `senior`, or `young` in a yellow hoodie |
 | `cover` | Without a `thumbnail`, the frame that is used instead. There are 30 frames in a second |
 | `music` | Your own music file. See [Sound effects and music](#sound-effects) |
 | `voices` | Changes who sounds like what. See [Voices](#voices) |
@@ -158,6 +160,7 @@ These settings go at the top of the file, beside `scenes`:
 | `inside` | One thing opened up: a big prop, and what is and isn't in it. Wide cartoon only | `icon`, `title`, `items` |
 | `timeline` | A day as one strip, cut into slots, with pins on the hours that matter. Wide cartoon only | `title`, `slots`, `lit`, `pins` |
 | `netting` | Two banks owe each other, the debts cancel, and only the difference moves. Wide cartoon only | `title`, `left`, `right`, `items`, `netAt`, `moveAt` |
+| `screen` | Things happen on a phone, a laptop or an app window, while the host explains. Notebook, cartoon and upright big | `device`, `title`, `items`, `host` |
 | `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
 | `clip` | Your own video or picture, with words on top | `file`, `start`, `title`, `labels` |
 | `skit` | A short acted story. Cartoon only | `set`, and the fields below |
@@ -167,6 +170,49 @@ These settings go at the top of the file, beside `scenes`:
 ![A cartoon Short: eight scenes about a lift](docs/short.jpg)
 
 ![Three scenes for wide videos: what is inside a QR code, ten settlement slots in a day, and two banks that owe each other money](docs/explain.jpg)
+
+### Screens
+
+![A laptop on a notebook page, an app window on red and a phone in a cartoon room, each with the host](docs/screens.jpg)
+
+Set `device` to `phone`, `laptop` or `window` (used if you leave it out), and give it a `title`. Then list what appears on it, in order:
+
+    "items": [
+      {"at": 0, "kind": "field", "text": "aapka@email.com"},
+      {"at": 0, "kind": "button", "text": "Login", "tap": "v0+16"},
+      {"at": "v1", "text": "Website: pehchan liya", "tone": "bad"}
+    ]
+
+| `kind` | What it draws |
+| --- | --- |
+| `row` | A line with a tick, a cross or a warning sign, from its `tone`: `good`, `bad` or `warn`. Used if you leave `kind` out |
+| `field` | A text box that types itself |
+| `button` | A button. `tap` is when the pointer presses it |
+| `load` | A progress bar that fills up in `len` frames |
+| `big` | One large word or number |
+| `in`, `out` | Chat messages, received and sent |
+| `alert` | A notification that drops in over the rest |
+
+A phone holds up to 6 items, and the other two hold 4. Alerts don't count. In a wide video the same screens are drawn larger, beside the host. In the big style, which is upright only, the background turns red after a `bad` item and green after a `good` one.
+
+![Two wide screens: a phone on a notebook page and a laptop in a cartoon room, each with the host beside it](docs/screens-wide.jpg)
+
+### The host
+
+![The two hosts, each with six moods: explain, point, shock, think, wink and no](docs/host.jpg)
+
+The host is one large character who talks to the viewer and moves when the senior speaks. Every `screen` scene has the host. In the notebook style, any other scene except `clip` can have the host too, in place of the small people. List the moods and when they start:
+
+    "host": [{"at": 0, "mood": "point"}, {"at": "v1", "mood": "shock"}]
+
+The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
+
+### Captions and step tags
+
+- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in upright notebook scenes and skits. Everywhere else, and in the subtitle file, they are left out.
+- **Step tag.** `"step": "2/4"` or `"step": "2/4 Laptop"` shows how far along the story is. It works in `screen` scenes and in the notebook style.
+
+### Skits
 
 A skit happens in one of three places:
 
@@ -217,7 +263,7 @@ A cartoon flow draws each thing as a picture, guessed from its name. To choose, 
 
 ## Timing
 
-You never need to count seconds. Any field named `at`, or ending in `At`, can point to a spoken line:
+You never need to count seconds. Any field named `at` or `tap`, or ending in `At`, can point to a spoken line:
 
 - `"v0"` is when the first line of that scene starts, and `"v1"` is the second.
 - `"v1+15"` is 15 frames after that, which is half a second.
@@ -326,7 +372,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/tubewright/is
 | `examples/` | Videos to learn from and copy |
 | `videos/` | Your own scripts. Ignored by Git |
 | `out/` | Everything you upload. Ignored by Git |
-| `src/styles/` | The upright looks, plus the people, props and places |
+| `src/styles/` | The upright looks, plus the host, the screens, the people, props and places |
 | `src/wide/` | The wide looks |
 | `src/lexicon.json` | How to say words the voice gets wrong |
 | `src/check.mjs` | The rules a script must pass |
@@ -338,6 +384,7 @@ Ideas, bug reports and pull requests are welcome. Good places to start:
 
 - a better spelling for a word the voice gets wrong, in `src/lexicon.json`
 - a new person or prop in `src/styles/cartoon-parts.js`, or a place in `src/styles/places.js`
+- a new mood for the host, in `src/styles/host.js`, or something new for a screen to show, in `src/styles/screen.js`
 - the `plane` and `call` stories in a wide version
 
 Please run `npm test`, attach a still of anything you drew, and update this page if you changed how something works. New fonts, sounds and artwork need a licence that lets everyone reuse them.

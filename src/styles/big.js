@@ -1,5 +1,6 @@
 // Big text: poster type that fills the screen. The background colour says whether things are going well or badly.
 import {antonAdvance as advance, box, clamp, esc, fit, last, pop, ramp, talkOf} from './kit.js';
+import {screenScene} from './screen.js';
 
 const C = {ink: '#17130f', white: '#ffffff', yellow: '#ffc400', orange: '#ff8a1f', red: '#d92a1c', green: '#1fbf75'};
 const paper = (t) => ({bad: C.red, good: C.green, warn: C.orange})[t] ?? C.yellow;
@@ -64,7 +65,11 @@ const punch = (s, f) => {
   ${slam(f, s.ctaAt, `${box(70, 1230, 770, 190)};background:${C.yellow};display:flex;align-items:center;padding-left:36px`, block(s.cta, {w: 700, h: 180, max: 90}, C.ink))}`;
 };
 
+// The background follows what the screen shows: red once something is bad, green once it is good.
+const screenPaper = (s, f) => paper(last(s.items.filter((i) => i.tone), f)?.tone);
+const screen = screenScene((s, f) => { const bg = screenPaper(s, f), ink = on(bg); return {back: `<rect width="1080" height="1920" fill="${bg}"/>`, step: {ink, fill: ink, on: bg}, caption: {advance, lead: 1.24, caps: true, max: 124, ink, box: ink, boxInk: bg}}; });
+
 export const background = C.ink;
 export const text = `color:${C.ink};font-family:Anton;font-weight:400`;
-export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? on(s.alerts.length > 1 && f >= s.alerts.at(-1).at ? paper(s.alerts.at(-1).tone ?? 'bad') : C.yellow) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;
-export const types = {hook, talk, flow, punch};
+export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? on(s.alerts.length > 1 && f >= s.alerts.at(-1).at ? paper(s.alerts.at(-1).tone ?? 'bad') : C.yellow) : s.type === 'screen' ? on(screenPaper(s, f)) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;
+export const types = {hook, talk, flow, punch, screen};

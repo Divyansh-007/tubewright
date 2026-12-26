@@ -1,0 +1,245 @@
+{
+  "title": "Incognito mein kya chhupta hai, aur kya nahi?",
+  "description": "Us dost ko bhejo jo incognito kholkar sochta hai ki ab koi nahi dekh raha.\n\nIncognito sirf aapke apne device par history aur cookies nahi rakhta. Website, office ka network aur internet company phir bhi dekh sakte hain.",
+  "hashtags": "#incognito #privacy #techhinglish",
+  "style": "notebook",
+  "headline": "Incognito mein kya chhupta hai?",
+  "cover": 50,
+  "scenes": [
+    {
+      "type": "screen",
+      "style": "big",
+      "device": "window",
+      "title": "New incognito tab",
+      "step": "1/4",
+      "items": [
+        {
+          "at": -20,
+          "kind": "big",
+          "text": "Incognito"
+        },
+        {
+          "at": "v0+20",
+          "kind": "field",
+          "text": "surprise gift ideas"
+        },
+        {
+          "at": "v1+10",
+          "kind": "row",
+          "text": "Sab chhup gaya?",
+          "tone": "bad"
+        }
+      ],
+      "host": [
+        {
+          "at": 0,
+          "mood": "think"
+        },
+        {
+          "at": "v1",
+          "mood": "no"
+        }
+      ],
+      "voice": [
+        {
+          "who": "senior",
+          "say": "Incognito खोला, तो सब छुप गया?",
+          "show": "Incognito khola, toh sab *chhup* gaya?"
+        },
+        {
+          "who": "senior",
+          "say": "नहीं! सिर्फ आधा सच है।",
+          "show": "Nahi! Sirf *aadha* sach hai."
+        }
+      ],
+      "sfx": [
+        {
+          "at": "v1+10",
+          "sound": "wrong"
+        }
+      ]
+    },
+    {
+      "type": "screen",
+      "device": "laptop",
+      "title": "Window band karne ke baad",
+      "step": "2/4 Laptop",
+      "items": [
+        {
+          "at": "v0+10",
+          "text": "History: saaf",
+          "tone": "good"
+        },
+        {
+          "at": "v0+32",
+          "text": "Cookies: saaf",
+          "tone": "good"
+        },
+        {
+          "at": "v1+6",
+          "text": "Downloads: wahin hain",
+          "tone": "warn"
+        }
+      ],
+      "host": [
+        {
+          "at": 0,
+          "mood": "point"
+        },
+        {
+          "at": "v1",
+          "mood": "explain"
+        }
+      ],
+      "voice": [
+        {
+          "who": "senior",
+          "say": "Window बंद करते ही, laptop history और cookies मिटा देता है।",
+          "show": "Window band karte hi, laptop *history* aur *cookies* mita deta hai."
+        },
+        {
+          "who": "senior",
+          "say": "लेकिन downloads वहीं रहते हैं।",
+          "show": "Lekin *downloads* wahin rehte hain."
+        }
+      ],
+      "sfx": [
+        {
+          "at": "v0+10",
+          "sound": "pop"
+        },
+        {
+          "at": "v0+32",
+          "sound": "pop"
+        }
+      ]
+    },
+    {
+      "type": "screen",
+      "style": "cartoon",
+      "device": "phone",
+      "title": "Website",
+      "step": "3/4 Internet",
+      "items": [
+        {
+          "at": -10,
+          "kind": "field",
+          "text": "aapka@email.com"
+        },
+        {
+          "at": -10,
+          "kind": "button",
+          "text": "Login",
+          "tap": "v0+16"
+        },
+        {
+          "at": "v0+26",
+          "kind": "load",
+          "text": "Login ho raha hai",
+          "len": 20
+        },
+        {
+          "at": "v0+52",
+          "text": "Website: pehchan liya",
+          "tone": "bad"
+        },
+        {
+          "at": "v1+8",
+          "text": "Network: site dikhi",
+          "tone": "bad"
+        },
+        {
+          "at": "v1+16",
+          "kind": "alert",
+          "text": "Aap dikh rahe hain",
+          "tone": "warn"
+        }
+      ],
+      "host": [
+        {
+          "at": 0,
+          "mood": "point"
+        },
+        {
+          "at": "v1",
+          "mood": "shock"
+        }
+      ],
+      "voice": [
+        {
+          "who": "senior",
+          "say": "लेकिन login किया, तो website को पता है आप कौन हैं।",
+          "show": "Login kiya, toh *website* ko pata hai aap kaun hain."
+        },
+        {
+          "who": "senior",
+          "say": "और office का network भी देखता है, कौनसी site खोली।",
+          "show": "Aur office ka *network* bhi dekhta hai, kaunsi site kholi."
+        }
+      ],
+      "sfx": [
+        {
+          "at": "v0+16",
+          "sound": "pop"
+        },
+        {
+          "at": "v1+16",
+          "sound": "ding"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "step": "4/4",
+      "left": "Chhupa",
+      "right": "Dikha",
+      "rows": [
+        {
+          "at": "v0",
+          "label": "Aapka laptop",
+          "left": "History",
+          "leftTone": "good",
+          "right": "Downloads",
+          "rightTone": "warn"
+        },
+        {
+          "at": "v0+26",
+          "label": "Website",
+          "left": "Kuch nahi",
+          "right": "Login, IP",
+          "rightTone": "bad"
+        },
+        {
+          "at": "v0+50",
+          "label": "Network",
+          "left": "Kuch nahi",
+          "right": "Site ka naam",
+          "rightTone": "bad"
+        }
+      ],
+      "host": [
+        {
+          "at": 0,
+          "mood": "explain"
+        },
+        {
+          "at": "v1",
+          "mood": "wink"
+        }
+      ],
+      "voice": [
+        {
+          "who": "senior",
+          "say": "यानी incognito आपको laptop से छुपाता है, internet से नहीं।",
+          "show": "Yaani incognito *laptop* se chhupata hai, *internet* se nahi."
+        },
+        {
+          "who": "senior",
+          "say": "उसको भेजो, जो incognito पर भरोसा करता है।",
+          "show": "Usko bhejo, jo incognito par *bharosa* karta hai."
+        }
+      ],
+      "hold": 16
+    }
+  ]
+}

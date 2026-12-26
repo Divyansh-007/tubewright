@@ -2,8 +2,11 @@
 import {FPS, totalFrames} from './timing.mjs';
 import {placeNames} from './styles/places.js';
 import {props} from './styles/cartoon-parts.js';
+import {hostMoods, lookNames} from './styles/host.js';
+import {unstarred} from './styles/kit.js';
+import {deviceNames, kindNames} from './styles/screen.js';
 
-const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], steps: ['title', 'items'], clip: ['file'], chapter: ['title'], end: ['line'], inside: ['icon', 'title', 'items'], timeline: ['title', 'slots'], netting: ['title', 'left', 'right', 'items', 'netAt', 'moveAt']};
+const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], steps: ['title', 'items'], clip: ['file'], chapter: ['title'], end: ['line'], inside: ['icon', 'title', 'items'], timeline: ['title', 'slots'], netting: ['title', 'left', 'right', 'items', 'netAt', 'moveAt'], screen: ['title', 'items', 'voice']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
 const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt']};
 export const sceneNames = Object.keys(need);
@@ -14,7 +17,8 @@ export const wideStyles = ['cartoon', 'notebook'];
 // Scenes that only the wide cartoon style draws.
 export const wideCartoonOnly = ['inside', 'timeline', 'netting'];
 export const moodNames = ['shock', 'happy', 'puzzled'];
-export {placeNames};
+export {deviceNames, hostMoods, kindNames, lookNames, placeNames};
+const screenStyles = ['notebook', 'big', 'cartoon'];
 export const people = ['senior', 'junior', 'interviewer', 'vendor', 'mummy'];
 // Longest video for each format, in seconds. YouTube counts an upright video over 3 minutes as a normal video.
 export const longest = {short: 180, wide: 1200};
@@ -24,6 +28,7 @@ export const checkScript = (video) => {
   if (!Array.isArray(video.scenes) || !video.scenes.length) return ['the video has no scenes'];
   const errors = [], wide = video.format === 'wide', styleOf = (s) => s.style ?? video.style ?? 'cartoon', one = (v, list, what) => { if (v !== undefined && !list.includes(v)) errors.push(`${what} "${v}" does not exist, use ${list.join(', ')}`); };
   one(video.format, formatNames, '"format":');
+  one(video.hostLook, lookNames, '"hostLook":');
   for (const s of [video, ...video.scenes]) { one(s.place, placeNames, '"place":'); one(s.who, people, '"who":'); if (wide && s.style && styleNames.includes(s.style) && !wideStyles.includes(s.style)) errors.push(`"style": "${s.style}" only works upright, use ${wideStyles.join(' or ')} in a wide video`); }
   if (String(video.title ?? '').length > 100) errors.push(`the title is ${video.title.length} characters, YouTube allows 100`);
   if (/[<>]/.test(`${video.title ?? ''}${video.description ?? ''}`)) errors.push('YouTube does not allow < or > in a title or description');
@@ -54,7 +59,7 @@ export const checkScript = (video) => {
       const wants = sets[s.set ?? 'stall'];
       if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
-      max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
+      max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show && unstarred(v.show), 44));
     }
     if (s.type === 'compare') {
       if (!wide && styleOf(s) !== 'notebook') errors.push(`${w}: in an upright video, compare only exists in the notebook style`);
@@ -89,6 +94,26 @@ export const checkScript = (video) => {
       if (!s.items.length || s.items.length > 3) errors.push(`${w}: use 1 to 3 items`);
       s.items.forEach((it) => { if (![0, 1].includes(it.from) || !(it.amount > 0)) errors.push(`${w}: each item needs "from" (0 or 1) and an "amount" above 0`); });
     }
+    if (s.type === 'screen') {
+      // The same screen is only drawn larger in a wide video, so it holds no more text.
+      const fits = (t, n) => { if (String(t ?? '').length > n) errors.push(`${w}: "${t}" is ${t.length} characters, limit ${n}`); };
+      if (!screenStyles.includes(styleOf(s))) errors.push(`${w}: screen only exists in the ${screenStyles.join(', ')} styles`);
+      one(s.device, deviceNames, `${w}: device`);
+      const most = s.device === 'phone' ? 6 : 4;
+      if (!s.items.length || s.items.filter((x) => x.kind !== 'alert').length > most) errors.push(`${w}: use 1 to ${most} items on this device, not counting alerts`);
+      fits(s.title, s.device === 'phone' ? 18 : 40);
+      s.items.forEach((x) => { one(x.kind, kindNames, `${w}: kind`); if (x.at === undefined) errors.push(`${w}: "${x.text}" needs "at"`); fits(x.text, x.kind === 'big' ? 14 : 30); });
+    }
+    const notebookPage = styleOf(s) === 'notebook' && s.type !== 'clip';
+    if (s.host) {
+      if (!notebookPage && s.type !== 'screen') errors.push(`${w}: the host appears in screen scenes and in the notebook style`);
+      for (const m of s.host) { one(m.mood, hostMoods, `${w}: mood`); if (m.at === undefined || !m.mood) errors.push(`${w}: each host mood needs "at" and "mood"`); }
+    }
+    if (s.step !== undefined) {
+      const m = String(s.step).match(/^([1-9])\/([1-9])(?: (.{1,14}))?$/);
+      if (!m || m[1] > m[2]) errors.push(`${w}: write "step" like "2/4" or "2/4 Server"`);
+      if (!notebookPage && s.type !== 'screen') errors.push(`${w}: a step tag appears in screen scenes and in the notebook style`);
+    }
     if (s.type === 'clip') { max(s.title, 40); if (s.fit && !['full', 'card'].includes(s.fit)) errors.push(`${w}: "fit" must be full or card`); (s.labels ?? []).forEach((l) => max(l.text, 32)); }
     if (s.type === 'talk') { max(s.question, 60); max(s.answer, 34); max(s.stamp.big, 11); max(s.stamp.small, 28); }
     if (s.type === 'flow') {
@@ -110,6 +135,7 @@ export const checkTiming = (video) => {
     const late = (at, what) => { if (at > s.frames - 25) errors.push(`scene ${i + 1} (${s.type}): "${what}" appears too close to the end`); };
     if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
     if (s.type === 'compare') s.rows.forEach((r) => late(r.at, r.label));
+    if (s.type === 'screen') s.items.forEach((x) => late(Math.max(x.at, x.tap ?? 0), x.text));
     if (s.type === 'steps') s.items.forEach((r) => late(r.at, r.text));
     if (s.type === 'inside') s.items.forEach((r) => late(r.at, r.text));
     if (s.type === 'timeline') (s.pins ?? []).forEach((r) => late(r.at, r.text));
