@@ -8,7 +8,7 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `hook`: line1, line2, up to 2 alerts {at, from, big, small, tone?}. The second alert is bad news unless it has `tone: "good"`. It must be readable on frame 0, so give the first alert `at: -20`. `icon` puts a prop beside the person, who then holds no phone.
 - `talk`: question, answer, answerAt, stamp {at, big, small}. In the cartoon style the first two different people in `voice` ask and answer.
 - `flow`: 2 or 3 nodes (up to 4 when wide), up to 7 messages (12 when wide or notebook) {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
-- `steps`, cartoon and notebook: title, items {at, text, tone}. Up to 5, or 6 when wide.
+- `steps`, cartoon, notebook and wide big: title, items {at, text, tone}. Up to 5, or 6 when wide.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
 - `compare`, notebook only when upright: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
 - `inside`, wide cartoon only: icon (a prop), title, up to 5 items {at, text, tone}. `good` gets a tick and `bad` a cross, for what is not in there.
@@ -18,7 +18,7 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`, upright only: someone logs in with airplane mode on. code, codeAt, loginAt, app.
 - `skit` with `"set": "call"`, upright only: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
-- `screen`, in cartoon, notebook and upright big: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
+- `screen`, in cartoon, notebook and big: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
 - `host`: a list of {at, mood} for the large host. Moods: explain, point, shock, think, wink, no. Works in `screen` and in every notebook scene except `clip`, where it replaces the small people. The host moves only when `senior` speaks, so keep the small people for conversations. `hostLook` on the video picks senior (default) or young.
 - `step`: "2/4" or "2/4 Laptop", for `screen` and notebook scenes. Use the same total in every scene that has one.
 - `chapter`, wide only: title. Numbers itself and starts a YouTube chapter. Any scene can start one with `"chapter": "name"`.
@@ -32,7 +32,7 @@ Shapes that work:
 - Wide: cold open > chapter > flow > talk > chapter > steps or compare > punch > end.
 
 ## Looks
-- `"style"`: cartoon (default), notebook, chalk, code or big. Wide videos have cartoon and notebook only. Set it on the video, or on a scene to mix. `--style` tries a whole video in one look.
+- `"style"`: cartoon (default), notebook, chalk, code or big. Wide videos have cartoon, notebook and big only. Set it on the video, or on a scene to mix. `--style` tries a whole video in one look.
 - `"place"`, cartoon and clip: street, day, room, office, servers, station. Set it on the video or a scene. The skits `plane` and `call` have their own place.
 - YouTube can refuse to pay for videos that look made from a template. Change place, people, style and order from video to video, and add the creator's own view, demo or clip.
 - Upright styles are in `src/styles/`, wide ones in `src/wide/`. Both are listed in `src/draw.js`. Text sizes come from `fit`, so check long text with `stills`.

@@ -13,7 +13,7 @@ export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 export const formatNames = ['short', 'wide'];
-export const wideStyles = ['cartoon', 'notebook'];
+export const wideStyles = ['big', 'cartoon', 'notebook'];
 // Scenes that only the wide cartoon style draws.
 export const wideCartoonOnly = ['inside', 'timeline', 'netting'];
 export const moodNames = ['shock', 'happy', 'puzzled'];
@@ -29,7 +29,7 @@ export const checkScript = (video) => {
   const errors = [], wide = video.format === 'wide', styleOf = (s) => s.style ?? video.style ?? 'cartoon', one = (v, list, what) => { if (v !== undefined && !list.includes(v)) errors.push(`${what} "${v}" does not exist, use ${list.join(', ')}`); };
   one(video.format, formatNames, '"format":');
   one(video.hostLook, lookNames, '"hostLook":');
-  for (const s of [video, ...video.scenes]) { one(s.place, placeNames, '"place":'); one(s.who, people, '"who":'); if (wide && s.style && styleNames.includes(s.style) && !wideStyles.includes(s.style)) errors.push(`"style": "${s.style}" only works upright, use ${wideStyles.join(' or ')} in a wide video`); }
+  for (const s of [video, ...video.scenes]) { one(s.place, placeNames, '"place":'); one(s.who, people, '"who":'); if (wide && s.style && styleNames.includes(s.style) && !wideStyles.includes(s.style)) errors.push(`"style": "${s.style}" only works upright, use ${wideStyles.join(', ')} in a wide video`); }
   if (String(video.title ?? '').length > 100) errors.push(`the title is ${video.title.length} characters, YouTube allows 100`);
   if (/[<>]/.test(`${video.title ?? ''}${video.description ?? ''}`)) errors.push('YouTube does not allow < or > in a title or description');
   if (video.music && !video.music.file) errors.push('"music" needs a "file"');
@@ -69,7 +69,7 @@ export const checkScript = (video) => {
     max(s.headline ?? video.headline, 48);
     if (s.type === 'hook') { one(s.icon, Object.keys(props), `${w}: icon`); max(s.line1, 24); max(s.line2, 19); if (s.alerts.length > 2) errors.push(`${w}: at most 2 alerts`); s.alerts.forEach((a) => { max(a.big, 10); max(a.small, 20); }); }
     if (s.type === 'steps') {
-      if (!wideStyles.includes(styleOf(s))) errors.push(`${w}: steps needs the cartoon or notebook style`);
+      if (!wide && !['cartoon', 'notebook'].includes(styleOf(s))) errors.push(`${w}: in an upright video, steps needs the cartoon or notebook style`);
       const most = wide ? 6 : 5;
       if (!s.items.length || s.items.length > most) errors.push(`${w}: use 1 to ${most} items`);
       max(s.title, 34); s.items.forEach((it) => { if (it.at === undefined) errors.push(`${w}: "${it.text}" needs "at"`); max(it.text, 32); });

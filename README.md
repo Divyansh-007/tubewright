@@ -143,7 +143,7 @@ These settings go at the top of the file, beside `scenes`:
 | --- | --- | --- |
 | Shape | Upright, 1080x1920 | Wide, 1920x1080 |
 | Longest | 3 minutes, YouTube's limit for Shorts | 20 minutes |
-| Styles | All five | `cartoon` and `notebook` |
+| Styles | All five | `big`, `cartoon` and `notebook` |
 | Only here | The `plane` and `call` stories | `chapter`, `end`, `inside`, `timeline` and `netting` scenes, four places in a flow |
 
 ![Eight scenes from the wide example](docs/wide.jpg)
@@ -155,12 +155,12 @@ These settings go at the top of the file, beside `scenes`:
 | `hook` | Two lines and up to two alerts that stop the scroll | `line1`, `line2`, `alerts`, `icon` |
 | `talk` | A question, a wrong answer and a stamp on it | `question`, `answer`, `answerAt`, `stamp` |
 | `flow` | Messages travel between two to four things, such as an app and a bank | `nodes`, `messages`, `notes`, `counter` |
-| `steps` | A numbered list that fills in. Cartoon and notebook | `title`, `items` |
+| `steps` | A numbered list that fills in. Cartoon, notebook and wide big | `title`, `items` |
 | `compare` | Two things side by side, one row at a time. Upright, notebook only | `left`, `right`, `rows` |
 | `inside` | One thing opened up: a big prop, and what is and isn't in it. Wide cartoon only | `icon`, `title`, `items` |
 | `timeline` | A day as one strip, cut into slots, with pins on the hours that matter. Wide cartoon only | `title`, `slots`, `lit`, `pins` |
 | `netting` | Two banks owe each other, the debts cancel, and only the difference moves. Wide cartoon only | `title`, `left`, `right`, `items`, `netAt`, `moveAt` |
-| `screen` | Things happen on a phone, a laptop or an app window, while the host explains. Notebook, cartoon and upright big | `device`, `title`, `items`, `host` |
+| `screen` | Things happen on a phone, a laptop or an app window, while the host explains. Notebook, cartoon and big | `device`, `title`, `items`, `host` |
 | `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
 | `clip` | Your own video or picture, with words on top | `file`, `start`, `title`, `labels` |
 | `skit` | A short acted story. Cartoon only | `set`, and the fields below |
@@ -193,7 +193,7 @@ Set `device` to `phone`, `laptop` or `window` (used if you leave it out), and gi
 | `in`, `out` | Chat messages, received and sent |
 | `alert` | A notification that drops in over the rest |
 
-A phone holds up to 6 items, and the other two hold 4. Alerts don't count. In a wide video the same screens are drawn larger, beside the host. In the big style, which is upright only, the background turns red after a `bad` item and green after a `good` one.
+A phone holds up to 6 items, and the other two hold 4. Alerts don't count. In a wide video the same screens are drawn larger, beside the host. In the big style the background turns red after a `bad` item and green after a `good` one.
 
 ![Two wide screens: a phone on a notebook page and a laptop in a cartoon room, each with the host beside it](docs/screens-wide.jpg)
 
@@ -253,7 +253,9 @@ Use your own recordings, or ones you have permission for.
 | `code` | Dark code editor, with review comments and a debugger | Developer topics |
 | `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
 
-Put `"style"` inside a scene to mix looks.
+Put `"style"` inside a scene to mix looks. Wide videos can mix `cartoon`, `notebook` and `big`:
+
+![Six wide scenes in the big style: a hook, a chapter card, a flow, a question with a wrong answer, a list and a comparison](docs/wide-big.jpg)
 
 In the cartoon style and in clips, `"place"` changes the background: `street`, `day`, `room`, `office`, `servers` or `station`.
 

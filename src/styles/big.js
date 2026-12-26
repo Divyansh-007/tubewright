@@ -1,5 +1,5 @@
 // Big text: poster type that fills the screen. The background colour says whether things are going well or badly.
-import {antonAdvance as advance, box, clamp, esc, fit, last, pop, ramp, talkOf} from './kit.js';
+import {antonAdvance as advance, box, clamp, esc, fit, last, pop, ramp, svg, talkOf} from './kit.js';
 import {screenScene} from './screen.js';
 
 const C = {ink: '#17130f', white: '#ffffff', yellow: '#ffc400', orange: '#ff8a1f', red: '#d92a1c', green: '#1fbf75'};
@@ -36,6 +36,12 @@ const talk = (s, f) => {
   ${slam(f, st.at, `${box(70, 1130, 770, 310)};background:${C.red}`, `<div style="position:absolute;left:36px;top:6px">${block(st.big, {w: 700, h: 210, max: 180}, C.white)}</div><div style="position:absolute;left:36px;top:212px">${block(st.small, {w: 700, h: 90, max: 70}, C.white)}</div>`)}</div>`;
 };
 
+// The arrow from one node to the next at height y, or a line under a node that talks to itself. A lost message ends in a cross.
+const route = (f, m, cx, w, y, ink, bg) => {
+  const p = ramp(f, m.at, 14), a = cx(m.from), b = cx(m.to), x = a + (b - a) * (m.lost ? 0.62 : 1) * p, d = Math.sign(b - a);
+  return a === b ? `<rect x="${a - w / 2 * p}" y="${y - 11}" width="${w * p}" height="22" fill="${ink}"/>`
+    : `<path d="M${a} ${y} H${x}" stroke="${ink}" stroke-width="22"/>${m.lost && f >= m.at + 13 ? `<path d="M${x - 34} ${y - 34} l68 68 m0 -68 l-68 68" stroke="${bg === C.red ? C.white : C.red}" stroke-width="22"/>` : `<path d="M${x - d * 6} ${y - 40} L${x + d * 44} ${y} L${x - d * 6} ${y + 40} Z" fill="${ink}"/>`}`;
+};
 // One step at a time: who is talking to whom on top, what they say in the biggest type below.
 const flow = (s, f) => {
   const note = last(s.notes, f), total = last(s.counter ?? [], f), step = s.messages.reduce((a, m, i) => f >= m.at ? i : a, -1), m = s.messages[step];
@@ -44,14 +50,7 @@ const flow = (s, f) => {
     const live = m && (m.from === i || m.to === i);
     return `<div style="${box(cx(i) - w / 2, 510, w, 130)};border:8px solid ${ink};${live ? `background:${ink};` : ''}display:flex;align-items:center;justify-content:center">${block(t, {w: w - 50, h: 110, max: 76}, live ? bg : ink)}</div>`;
   }).join('');
-  let token = '';
-  if (m) {
-    const p = ramp(f, m.at, 14), a = cx(m.from), b = cx(m.to), x = a + (b - a) * (m.lost ? 0.62 : 1) * p, d = Math.sign(b - a);
-    const cross = m.lost && f >= m.at + 13;
-    token = a === b ? `<rect x="${a - w / 2 * p}" y="694" width="${w * p}" height="22" fill="${ink}"/>`
-      : `<path d="M${a} 705 H${x}" stroke="${ink}" stroke-width="22"/>${cross ? `<path d="M${x - 34} 671 l68 68 m0 -68 l-68 68" stroke="${bg === C.red ? C.white : C.red}" stroke-width="22"/>` : `<path d="M${x - d * 6} 665 L${x + d * 44} 705 L${x - d * 6} 745 Z" fill="${ink}"/>`}`;
-    token = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${token}</svg>`;
-  }
+  const token = m ? svg(route(f, m, cx, w, 705, ink, bg)) : '';
   return `${fill(bg)}${note ? slam(f, note.at, box(70, 232, 940, 240), `<div style="height:240px;display:flex;align-items:center">${block(note.text, {w: 940, h: 240, max: 118}, ink)}</div>`) : ''}${nodes}${token}
   ${m ? slam(f, m.at, box(70, 790, 770, 400), `<div style="height:400px;display:flex;align-items:center">${block(m.text, {w: 770, h: 400, max: 240}, ink, m.lost && f >= m.at + 13 ? `text-decoration:line-through;text-decoration-thickness:16px` : '')}</div>`) : ''}
   ${total ? pop(f, total.at, `${box(70, 1230, 770, 190)};background:${C.ink};display:flex;align-items:center;padding-left:36px`, block(total.text, {w: 700, h: 170, max: 128}, total.tone ? paper(total.tone) === C.red ? '#ff6a5c' : paper(total.tone) : C.white)) : ''}`;
@@ -69,6 +68,7 @@ const punch = (s, f) => {
 const screenPaper = (s, f) => paper(last(s.items.filter((i) => i.tone), f)?.tone);
 const screen = screenScene((s, f) => { const bg = screenPaper(s, f), ink = on(bg); return {back: `<rect width="1080" height="1920" fill="${bg}"/>`, step: {ink, fill: ink, on: bg}, caption: {advance, lead: 1.24, caps: true, max: 124, ink, box: ink, boxInk: bg}}; });
 
+export {C, LEAD, block, fill, on, paper, route, screenPaper, shakeAt, slam};
 export const background = C.ink;
 export const text = `color:${C.ink};font-family:Anton;font-weight:400`;
 export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? on(s.alerts.length > 1 && f >= s.alerts.at(-1).at ? paper(s.alerts.at(-1).tone ?? 'bad') : C.yellow) : s.type === 'screen' ? on(screenPaper(s, f)) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;

@@ -134,7 +134,7 @@ for (const style of wideStyles) test(`the wide example draws every frame in the 
   assert.deepEqual(checkScript(wide), []);
   drawsAll(time(wide));
 });
-for (const style of wideStyles) test(`the longer Short draws in the ${style} style`, () => {
+for (const style of ['cartoon', 'notebook']) test(`the longer Short draws in the ${style} style`, () => {
   const v = {...read('lift'), style};
   assert.deepEqual(checkScript(v), []);
   assert.deepEqual(checkTiming(time(v)), []);
@@ -189,13 +189,14 @@ test('a clip keeps its shape inside the frame', () => {
 test('mistakes that only a YouTube video can have are named', () => {
   const wide = read('upi-andar');
   assert.match(checkScript({...wide, style: 'chalk'}).join(), /only works upright/);
+  assert.match(checkScript({...read('lift'), style: 'big'}).join(), /steps needs the cartoon or notebook/);
   assert.match(checkScript({...wide, title: 'a <b>'}).join(), /does not allow/);
   assert.match(checkScript({...wide, place: 'moon'}).join(), /moon/);
   assert.match(checkScript({...wide, format: 'short'}).join(), /only wide videos/);
   assert.match(checkScript({...wide, format: 'square'}).join(), /square/);
   assert.match(checkScript({...wide, thumbnail: {accent: 'x'}}).join(), /needs "text"/);
 });
-for (const [format, style] of [['short', 'notebook'], ['short', 'big'], ['short', 'cartoon'], ['wide', 'notebook'], ['wide', 'cartoon']]) test(`screens, the host and step tags draw in a ${format} video in the ${style} style`, () => {
+for (const [format, style] of [['short', 'notebook'], ['short', 'big'], ['short', 'cartoon'], ['wide', 'notebook'], ['wide', 'big'], ['wide', 'cartoon']]) test(`screens, the host and step tags draw in a ${format} video in the ${style} style`, () => {
   const screens = read('incognito').scenes.filter((s) => s.type === 'screen').map((s) => ({...s, style}));
   assert.equal(screens.length, 3);
   for (const hostLook of lookNames) {

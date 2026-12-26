@@ -4,12 +4,13 @@ import * as code from './styles/code.js';
 import * as big from './styles/big.js';
 import * as cartoon from './styles/cartoon.js';
 import * as notebook from './styles/notebook.js';
+import * as wideBig from './wide/big.js';
 import * as wideCartoon from './wide/cartoon.js';
 import * as wideNotebook from './wide/notebook.js';
 import {clip} from './clip.js';
 import {esc} from './styles/kit.js';
 
-export const styles = {short: {chalk, code, big, cartoon, notebook}, wide: {cartoon: wideCartoon, notebook: wideNotebook}};
+export const styles = {short: {chalk, code, big, cartoon, notebook}, wide: {big: wideBig, cartoon: wideCartoon, notebook: wideNotebook}};
 
 // The host fills the usual place of the handle in an upright video, so it moves to the top.
 const corner = 'top:232px;left:80px;font-size:34px', outline = ';-webkit-text-stroke:10px #1c120d;paint-order:stroke fill';
