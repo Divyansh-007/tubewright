@@ -1,8 +1,9 @@
 // The cartoon style for wide videos, 1920x1080. One presenter stands on the left, and the picture fills the rest.
 import {captionNow, clamp, last, ramp} from '../styles/kit.js';
-import {C, O, at, board, burst, coin, key, letter, line, person, phone, propFor, props, words} from '../styles/cartoon-parts.js';
-import {bubble, guide, page as sheet, pair, pop, says, shake, stallStory, stepRow, tone} from '../styles/cartoon.js';
+import {C, O, defs, at, board, burst, coin, key, letter, line, person, phone, propFor, props, words} from '../styles/cartoon-parts.js';
+import {bubble, guide, outlined, page as sheet, pair, pop, says, shake, stallStory, stepRow, tone} from '../styles/cartoon.js';
 import {place} from '../styles/places.js';
+import {screenScene} from '../styles/screen.js';
 
 const NEVER = 1e6;
 const page = (inner) => sheet(inner).replace('width="1080" height="1920"', 'width="1920" height="1080"');
@@ -122,7 +123,9 @@ const end = (s, f) => page(`${back(s, f, 'street', .35)}${words(s.line, {x: 1190
   ${words(s.next ?? 'Agla video', {x: 1050, y: 820, w: 820, h: 90, max: 72})}<circle cx="1690" cy="510" r="150" fill="#241a4d" stroke="${O}" stroke-width="10"/><circle cx="1690" cy="510" r="130" fill="none" stroke="#6f5fb5" stroke-width="6" stroke-dasharray="26 20"/>
   ${words(s.cta ?? 'Subscribe', {x: 1690, y: 735, w: 380, h: 110, max: 64})}${presenter(s, f)}${caption(s, f, 1170)}`);
 
+const screen = screenScene((s, f) => ({back: `${defs}${back(s, f, 'room', .3)}`, step: {ink: C.white, fill: C.yellow, on: O}, caption: {...outlined, ink: C.white, max: 112}}), 'left');
+
 export {background, text} from '../styles/cartoon.js';
 export const dim = () => C.white;
 export const handle = `top:26px;left:44px;font-size:38px;-webkit-text-stroke:10px ${O};paint-order:stroke fill;stroke-linejoin:round`;
-export const types = {hook, talk, flow, steps, compare, inside, timeline, netting, punch, skit, chapter, end};
+export const types = {hook, talk, flow, steps, compare, inside, timeline, netting, punch, skit, chapter, end, screen};

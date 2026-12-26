@@ -1,7 +1,8 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
-import {captionNow, clamp, last, ramp, svg, talkOf} from './kit.js';
+import {antonAdvance, captionNow, clamp, last, live, ramp, svg, talkOf} from './kit.js';
 import {place} from './places.js';
 import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {screenScene} from './screen.js';
 
 const upright = {w: 1080, h: 1920};
 // The place the script asks for, or the one this scene always had.
@@ -14,13 +15,15 @@ export const shake = (f, from) => f >= from && f < from + 10 ? Math.sin(f * 2.6)
 export const page = (inner) => svg(defs + inner);
 const NEVER = 1e6;
 
-// What is being said, in large letters. The first line stands still, so the first frame can be read.
 // Who asks and who answers in a talk: the first two people heard, unless there is only one.
 export const pair = (s) => { const said = [...new Set((s.voice ?? []).map((v) => v.who))], a = said[0] ?? 'interviewer'; return said.length > 1 ? [a, said[1]] : ['interviewer', a === 'interviewer' ? 'junior' : a]; };
 export const guide = (s) => s.voice?.[0]?.who ?? 'senior';
+export const outlined = {advance: antonAdvance, lead: 1.24, caps: true, box: C.yellow, boxInk: O, outline: `stroke="${O}" stroke-width="22" stroke-linejoin="round" paint-order="stroke"`};
+// A line's caption. One with a *key word* appears word by word. The first line of a scene stands still, so the first frame can be read.
+const title = (s, f, now, o) => now.show.includes('*') ? live(now, f, {...o, ...outlined, ink: tone(now.tone), per: 40, still: now === s.voice[0]}) : words(now.show, {...o, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
 const spoken = (s, f, y) => {
   const now = last(s.voice, f) ?? s.voice[0];
-  return now.show ? words(now.show, {x: 540, y, w: 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)}) : '';
+  return now.show ? title(s, f, now, {x: 540, y, w: 940, h: 260, max: 112}) : '';
 };
 
 // Someone logs in on a plane while their phone is in airplane mode.
@@ -69,7 +72,7 @@ export const stallStory = (s, f) => {
 };
 const shopStall = (s, f) => {
   const {cam, world, now, up} = stallStory(s, f), above = now.at > up;
-  const caption = !now.show || (f > up && !above) ? '' : words(now.show, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
+  const caption = !now.show || (f > up && !above) ? '' : title(s, f, now, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112});
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${world(where(s, f, places.street(f), 1560, {x: -300, w: 1700, top: -1700, h: 2300}))}</g>${caption}`);
 };
 
@@ -138,9 +141,11 @@ const steps = (s, f) => {
   ${captionNow(s, f) ? words(captionNow(s, f), {x: 620, y: 1180, w: 420, h: 330, max: 70, stroke: 18}) : ''}`);
 };
 
+const screen = screenScene((s, f) => ({back: `${defs}${where(s, f, places.room(f), 1500)}`, step: {ink: C.white, fill: C.yellow, on: O}, caption: {...outlined, ink: C.white, max: 112}}));
+
 export const background = '#1a1246';
 export const text = `color:${C.white};font-family:Anton;font-weight:400`;
 export const dim = () => C.white;
 // Beside the people, who stand on the left, and outlined so it reads on any background.
 export const handle = `top:1440px;left:410px;width:440px;text-align:center;font-size:42px;-webkit-text-stroke:12px ${O};paint-order:stroke fill;stroke-linejoin:round`;
-export const types = {hook, talk, flow, punch, skit, steps};
+export const types = {hook, talk, flow, punch, skit, steps, screen};

@@ -18,12 +18,12 @@ const drawing = () => {
 };
 
 export const render = async (video, name, out) => {
-  const store = path.join(home, 'scenes'), look = drawing(), {format, style, handle, headline, place, lang} = video;
+  const store = path.join(home, 'scenes'), look = drawing(), {format, style, handle, headline, place, lang, hostLook} = video;
   fs.mkdirSync(store, {recursive: true});
   const jobs = video.scenes.map((s, i) => {
-    const {sfx, chapter, volume, ...seen} = s, stat = s.source ? String(fs.statSync(s.source).mtimeMs) : '';
-    const plain = JSON.stringify({...seen, voice: s.voice.map(({who, show, tone, at, len}) => ({who, show, tone, at, len}))});
-    return {i, video: {format, style, handle, headline, place, lang, scenes: [s]}, file: path.join(store, `${hash(look, stat, JSON.stringify([format, style, handle, headline, place]), plain)}.mp4`)};
+    const {sfx, chapter, volume, ...seen} = s, first = i === 0, stat = s.source ? String(fs.statSync(s.source).mtimeMs) : '';
+    const plain = JSON.stringify({...seen, first, voice: s.voice.map(({who, show, tone, at, len}) => ({who, show, tone, at, len}))});
+    return {i, video: {format, style, handle, headline, place, lang, hostLook, scenes: [{...s, first}]}, file: path.join(store, `${hash(look, stat, JSON.stringify([format, style, handle, headline, place, hostLook]), plain)}.mp4`)};
   });
   const todo = [...new Map(jobs.filter((j) => !fs.existsSync(j.file)).map((j) => [j.file, j])).values()], cores = os.availableParallelism(), lanes = Math.max(1, Math.min(3, Math.floor(cores / 2))), workers = String(Math.max(1, Math.min(4, Math.floor(cores / lanes))));
   console.log(`${todo.length} of ${jobs.length} scenes to draw`);

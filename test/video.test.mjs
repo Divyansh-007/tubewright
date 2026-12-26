@@ -3,11 +3,12 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import test from 'node:test';
 import {applyTiming, totalFrames} from '../src/timing.mjs';
-import {checkScript, checkTiming, placeNames, sceneNames, setNames, soundNames, styleNames, wideStyles} from '../src/check.mjs';
+import {checkScript, checkTiming, deviceNames, hostMoods, kindNames, lookNames, placeNames, sceneNames, setNames, soundNames, styleNames, wideStyles} from '../src/check.mjs';
 import {drawFrame, styles} from '../src/draw.js';
 import {drawThumb} from '../src/thumb.js';
 import {clipBox} from '../src/clip.js';
 import {chapters, checkChapters, description, subtitles} from '../src/publish.mjs';
+import {captionNow, captionWords, spokenWords} from '../src/styles/kit.js';
 import {props} from '../src/styles/cartoon-parts.js';
 
 const source = JSON.parse(fs.readFileSync(new URL('../examples/stale-cache.json', import.meta.url), 'utf8'));
@@ -84,7 +85,7 @@ test('the call skit draws, and a missing part is named', () => {
 test('the README covers every style, scene, set, place, prop, sound and example, and its sample video works', () => {
   const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'), readme = read('../README.md');
   const examples = fs.readdirSync(new URL('../examples', import.meta.url));
-  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...placeNames, ...Object.keys(props), ...examples.filter((e) => e.endsWith('.json')).map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
+  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...placeNames, ...deviceNames, ...kindNames, ...hostMoods, ...lookNames, ...Object.keys(props), ...examples.filter((e) => e.endsWith('.json')).map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
   assert.ok(readme.includes(`Version ${JSON.parse(read('../package.json')).version.replace(/\.0$/, '')}.`), 'README.md has an old version');
   const samples = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
   assert.equal(samples.length, 1);
@@ -133,7 +134,7 @@ for (const style of wideStyles) test(`the wide example draws every frame in the 
   assert.deepEqual(checkScript(wide), []);
   drawsAll(time(wide));
 });
-for (const style of wideStyles) test(`the longer Short draws in the ${style} style`, () => {
+for (const style of ['cartoon', 'notebook']) test(`the longer Short draws in the ${style} style`, () => {
   const v = {...read('lift'), style};
   assert.deepEqual(checkScript(v), []);
   assert.deepEqual(checkTiming(time(v)), []);
@@ -188,9 +189,40 @@ test('a clip keeps its shape inside the frame', () => {
 test('mistakes that only a YouTube video can have are named', () => {
   const wide = read('upi-andar');
   assert.match(checkScript({...wide, style: 'chalk'}).join(), /only works upright/);
+  assert.match(checkScript({...read('lift'), style: 'big'}).join(), /steps needs the cartoon or notebook/);
   assert.match(checkScript({...wide, title: 'a <b>'}).join(), /does not allow/);
   assert.match(checkScript({...wide, place: 'moon'}).join(), /moon/);
   assert.match(checkScript({...wide, format: 'short'}).join(), /only wide videos/);
   assert.match(checkScript({...wide, format: 'square'}).join(), /square/);
   assert.match(checkScript({...wide, thumbnail: {accent: 'x'}}).join(), /needs "text"/);
+});
+for (const [format, style] of [['short', 'notebook'], ['short', 'big'], ['short', 'cartoon'], ['wide', 'notebook'], ['wide', 'big'], ['wide', 'cartoon']]) test(`screens, the host and step tags draw in a ${format} video in the ${style} style`, () => {
+  const screens = read('incognito').scenes.filter((s) => s.type === 'screen').map((s) => ({...s, style}));
+  assert.equal(screens.length, 3);
+  for (const hostLook of lookNames) {
+    const items = kindNames.map((kind, i) => ({at: i, kind, text: 'Hello', tap: 20})), all = {device: 'phone', title: 'All', type: 'screen', items: items.slice(-6), host: hostMoods.map((mood, i) => ({at: i * 12, mood})), voice: screens[0].voice};
+    const v = {format, style, hostLook, handle: '@x', scenes: [...screens, all, {...all, items: items.slice(0, 4)}]};
+    assert.deepEqual(checkScript(v), []);
+    drawsAll(time(v));
+  }
+});
+test('the host stands in for the people in notebook scenes, and mistakes are named', () => {
+  for (const name of ['lift', 'upi-andar']) {
+    const v = read(name);
+    v.scenes = v.scenes.filter((s) => !['skit', 'inside', 'timeline', 'netting'].includes(s.type)).map((s) => ({...s, style: 'notebook', step: '1/3 Shuru', host: [{at: 0, mood: 'point'}, {at: 9, mood: 'no'}]}));
+    assert.deepEqual(checkScript(v), []);
+    drawsAll(time(v), 3);
+  }
+  const v = read('incognito'), [a, b, c] = v.scenes;
+  a.style = 'chalk'; b.device = 'watch'; b.host[0].mood = 'angry'; c.step = '5/4'; c.items[0].kind = 'video';
+  assert.match(checkScript({...v, hostLook: 'robot'}).join(), /robot.*screen only exists.*watch.*angry.*video.*like "2\/4"/);
+  assert.match(checkScript({scenes: [{type: 'clip', file: 'a.mp4', style: 'notebook', step: '1/2', host: [{at: 0, mood: 'wink'}]}]}).join(), /host appears.*step tag appears/);
+});
+test('stars mark the key words, and are never shown or written to the subtitles', () => {
+  assert.deepEqual(captionWords('Phone ne *khud bataya*, aur *band*!').map((w) => [w.t, w.key]), [['Phone', false], ['ne', false], ['khud', true], ['bataya,', true], ['aur', false], ['band!', true]]);
+  const v = {show: 'ek do teen char paanch chhe saat aath nau das', at: 10, len: 90}, seen = new Set();
+  for (let f = 0; f < 110; f++) { const {words, active} = spokenWords(v, f); assert.ok(words[active]); words.forEach((w) => seen.add(w.t)); }
+  assert.equal(seen.size, 10);
+  assert.equal(captionNow({voice: [{show: 'Phone *band* hai', at: 0, len: 9}]}, 3), 'Phone band hai');
+  assert.match(subtitles(applyTiming({scenes: [{voice: [{show: 'Phone *band* hai'}]}]}, [{sec: 1}])), /\nPhone band hai\n/);
 });

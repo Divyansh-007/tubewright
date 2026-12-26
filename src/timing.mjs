@@ -21,7 +21,7 @@ export const applyTiming = (source, spoken) => {
       for (const [k, v] of Object.entries(o)) {
         if (k === 'voice') continue;
         if (v && typeof v === 'object') fix(v);
-        else if (typeof v === 'string' && /(^at|At)$/.test(k)) {
+        else if (typeof v === 'string' && /(^at|^tap|At)$/.test(k)) {
           const m = v.match(/^v(\d+)([+-]\d+)?$/);
           if (!m || !s.voice[m[1]]) throw new KitError(`Scene ${i + 1}: "${k}": "${v}" is not a voice line in this scene. Use v0, v1+12 or a number.`);
           o[k] = s.voice[m[1]].at + Number(m[2] ?? 0);
