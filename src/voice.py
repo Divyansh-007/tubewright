@@ -54,6 +54,21 @@ def tempo(a, sr, speed):
     if r.returncode: raise SystemExit(f"FFmpeg could not change the speed: {r.stderr.decode()}")
     return np.frombuffer(r.stdout, dtype="<f4")
 
+def mouth(a, sr, fps=30):
+    """How open and how wide the mouth is in each frame: loud is open, and bright sounds like "ee" are wider than dark ones like "oo"."""
+    size, freq, out = 1024, np.fft.rfftfreq(1024, 1 / sr), []
+    pad = np.concatenate([np.zeros(size // 2, "f4"), a, np.zeros(size, "f4")])
+    for i in range(int(np.ceil(len(a) / sr * fps))):
+        w = pad[int(i / fps * sr): int(i / fps * sr) + size]
+        s = np.abs(np.fft.rfft(w * np.hanning(size))) ** 2
+        low, mid, hiss = s[(freq > 250) & (freq < 900)].sum(), s[(freq > 1500) & (freq < 3200)].sum(), s[freq > 4000].sum()
+        loud = float(np.sqrt(np.mean(w ** 2)))
+        out.append([min(1, loud / .24) * (.35 if hiss > low + mid else 1), float(np.clip(.5 + .22 * np.log10((mid + 1e-6) / (low + 1e-6) * 6), 0, 1))])
+    m = np.array(out)
+    k = np.array([.22, .56, .22])
+    m = np.stack([np.convolve(np.pad(m[:, j], 1, mode="edge"), k, "valid") for j in (0, 1)], 1)
+    return [[round(float(x), 2), round(float(y), 2)] for x, y in m]
+
 class Supertonic:
     def __init__(self, folder):
         import sherpa_onnx as so
@@ -100,7 +115,7 @@ def main():
             os.replace(tight + ".tmp", tight)
         path = tight
         i = sf.info(path)
-        out.append({"file": path, "sec": i.frames / i.samplerate})
+        out.append({"file": path, "sec": i.frames / i.samplerate, "mouth": mouth(sf.read(path, dtype="float32")[0], i.samplerate)})
     print(json.dumps(out))
 
 if __name__ == "__main__":

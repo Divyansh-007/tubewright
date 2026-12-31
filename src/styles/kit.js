@@ -4,6 +4,18 @@ export const clamp = (x) => Math.max(0, Math.min(1, x));
 export const ramp = (f, at, len = 10) => 1 - (1 - clamp((f - at) / len)) ** 3;
 export const last = (list, f) => [...list].reverse().find((n) => f >= n.at);
 export const talkOf = (s, who) => (s.voice ?? []).filter((v) => v.who === who).map((v) => [v.at, v.at + v.len]);
+// The shape of someone's mouth at frame f, as measured from the voice: how open and how wide. false when they are quiet.
+export const mouthOf = (s, f, who = 'senior') => {
+  const v = (s.voice ?? []).find((v) => v.who === who && f >= v.at && f < v.at + v.len);
+  return v ? v.mouth?.[f - v.at] ?? [Math.abs(Math.sin(f * .85) * Math.sin(f * .37 + 1)), .5] : false;
+};
+export const mixColor = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+// Gives a flat drawing volume: light along its upper left edge, shade along the lower right, and a soft shadow behind it.
+export const volume = `<filter id="vol" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feOffset in="b" dx="9" dy="12" result="o"/><feComponentTransfer in="o" result="drop"><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+  <feOffset in="SourceAlpha" dx="-15" dy="-10" result="s1"/><feGaussianBlur in="s1" stdDeviation="11" result="s2"/><feComposite in="SourceAlpha" in2="s2" operator="out" result="s3"/><feFlood flood-color="#160a26" flood-opacity=".5"/><feComposite in2="s3" operator="in" result="shade"/>
+  <feOffset in="SourceAlpha" dx="9" dy="8" result="l1"/><feGaussianBlur in="l1" stdDeviation="5" result="l2"/><feComposite in="SourceAlpha" in2="l2" operator="out" result="l3"/><feFlood flood-color="#fff3d6" flood-opacity=".5"/><feComposite in2="l3" operator="in" result="light"/>
+  <feMerge><feMergeNode in="drop"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge></filter>`;
+export const lit = (inner) => `<g filter="url(#vol)">${inner}</g>`;
 export const box = (l, t, w, h) => `position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
 export const mid = 'display:flex;align-items:center;justify-content:center;text-align:center';
 export const svg = (inner, w = 1080, h = 1920) => `<svg width="${w}" height="${h}" style="position:absolute;left:0;top:0;overflow:visible">${inner}</svg>`;

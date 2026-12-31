@@ -11,10 +11,10 @@ export const applyTiming = (source, spoken) => {
   video.scenes.forEach((s, i) => {
     let t = START;
     s.voice = (s.voice ?? []).map((l) => {
-      const {file, sec} = spoken[n++];
+      const {file, sec, mouth} = spoken[n++];
       const at = t + (l.pause ?? 0), len = Math.ceil(sec * FPS);
       t = at + len + GAP;
-      return {...l, at, len, sec, file};
+      return {...l, at, len, sec, file, mouth};
     });
     // "v2" means: when voice line 2 starts (counting from 0). "v2+10" is 10 frames later.
     const fix = (o) => {

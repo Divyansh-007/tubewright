@@ -82,6 +82,24 @@ test('the call skit draws, and a missing part is named', () => {
   delete skit.scenes[0].message;
   assert.match(checkScript(skit).join(), /missing message/);
 });
+test('the match skit draws, and mistakes in it are named', () => {
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'match', tv: [{at: 0, show: 'run'}, {at: 'v0', show: 'six'}, {at: 'v1', show: 'out'}], phone: [{at: 0, show: 'run'}, {at: 'v1', show: 'six'}], netAt: 'v1', voice: [{who: 'neighbour', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
+  assert.deepEqual(checkScript(skit), []);
+  assert.match(checkScript({...skit, format: 'wide'}).join(), /upright|wide/);
+  const video = applyTiming(skit, skit.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4})));
+  for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  skit.scenes[0].tv[0].show = 'four';
+  delete skit.scenes[0].phone;
+  assert.match(checkScript(skit).join(), /missing phone.*show is run, six, out/);
+  assert.match(checkScript({scenes: [{type: 'skit', set: 'call', style: 'cartoon', message: 'a', askAt: 0, voice: [{who: 'neighbour', say: 'a'}]}]}).join(), /only appears in the match/);
+});
+test('lips follow the recorded voice, upright and wide', () => {
+  const at = (format, style, open, host) => {
+    const v = {format, style, scenes: [{type: 'punch', lead: 'a', term: 'b', lines: ['c'], cta: 'd', ctaAt: 9, ...(host && {host: [{at: 0, mood: 'explain'}]}), voice: [{who: 'senior', say: 'a', show: 'a'}]}]};
+    return drawFrame(applyTiming(v, [{file: 'x.wav', sec: 2, mouth: Array(60).fill([open, .5])}]), 20);
+  };
+  for (const format of ['short', 'wide']) for (const [style, host] of [['cartoon'], ['notebook'], ['notebook', true]]) assert.notEqual(at(format, style, 0, host), at(format, style, .9, host), `${format} ${style}`);
+});
 test('the README covers every style, scene, set, place, prop, sound and example, and its sample video works', () => {
   const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'), readme = read('../README.md');
   const examples = fs.readdirSync(new URL('../examples', import.meta.url));
