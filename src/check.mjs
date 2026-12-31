@@ -7,11 +7,12 @@ import {unstarred} from './styles/kit.js';
 import {deviceNames, kindNames} from './styles/screen.js';
 
 const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], steps: ['title', 'items'], clip: ['file'], chapter: ['title'], end: ['line'], inside: ['icon', 'title', 'items'], timeline: ['title', 'slots'], netting: ['title', 'left', 'right', 'items', 'netAt', 'moveAt'], screen: ['title', 'items', 'voice']};
-export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
+export const soundNames = ['cheer', 'coin', 'ding', 'pop', 'whoosh', 'wrong'];
 const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt'], match: ['tv', 'phone']};
 export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
+export const engineNames = ['supertonic', 'chatterbox'];
 export const formatNames = ['short', 'wide'];
 export const wideStyles = ['big', 'cartoon', 'notebook'];
 // Scenes that only the wide cartoon style draws.
@@ -20,7 +21,7 @@ export const moodNames = ['shock', 'happy', 'puzzled'];
 export {deviceNames, hostMoods, kindNames, lookNames, placeNames};
 const screenStyles = ['notebook', 'big', 'cartoon'];
 export const people = ['senior', 'junior', 'interviewer', 'vendor', 'mummy', 'neighbour'];
-const matchShows = ['run', 'six', 'out'];
+const matchShows = ['run', 'six', 'out'], feelings = ['joy', 'confused', 'sad', 'smug', 'calm'];
 // Longest video for each format, in seconds. YouTube counts an upright video over 3 minutes as a normal video.
 export const longest = {short: 180, wide: 1200};
 
@@ -30,6 +31,13 @@ export const checkScript = (video) => {
   const errors = [], wide = video.format === 'wide', styleOf = (s) => s.style ?? video.style ?? 'cartoon', one = (v, list, what) => { if (v !== undefined && !list.includes(v)) errors.push(`${what} "${v}" does not exist, use ${list.join(', ')}`); };
   one(video.format, formatNames, '"format":');
   one(video.hostLook, lookNames, '"hostLook":');
+  one(video.engine, engineNames, '"engine":');
+  const acting = (o, w) => {
+    if (o.emotion !== undefined && !(o.emotion >= .25 && o.emotion <= 2)) errors.push(`${w}: "emotion" is a number from 0.25 to 2`);
+    if (o.take !== undefined && !(Number.isInteger(o.take) && o.take > 0)) errors.push(`${w}: "take" is a whole number from 1`);
+    for (const k of ['emotion', 'take', 'sample']) if (o[k] !== undefined && video.engine !== 'chatterbox') errors.push(`${w}: "${k}" needs "engine": "chatterbox" at the top of the file`);
+  };
+  for (const [who, v] of Object.entries(video.voices ?? {})) acting(v, `voices, ${who}`);
   for (const s of [video, ...video.scenes]) { one(s.place, placeNames, '"place":'); one(s.who, people, '"who":'); if (wide && s.style && styleNames.includes(s.style) && !wideStyles.includes(s.style)) errors.push(`"style": "${s.style}" only works upright, use ${wideStyles.join(', ')} in a wide video`); }
   if (String(video.title ?? '').length > 100) errors.push(`the title is ${video.title.length} characters, YouTube allows 100`);
   if (/[<>]/.test(`${video.title ?? ''}${video.description ?? ''}`)) errors.push('YouTube does not allow < or > in a title or description');
@@ -52,6 +60,7 @@ export const checkScript = (video) => {
     for (const v of s.voice ?? []) {
       if (!people.includes(v.who)) errors.push(`${w}: "who" must be ${people.join(', ')}`);
       if (v.who === 'neighbour' && s.set !== 'match') errors.push(`${w}: the neighbour only appears in the match skit`);
+      acting(v, w);
       if (!v.say && !v.audio) errors.push(`${w}: a voice line needs "say" or "audio"`);
     }
     if (s.type === 'skit') {
@@ -62,6 +71,7 @@ export const checkScript = (video) => {
       if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
       if (s.set === 'match') for (const k of wants) for (const x of s[k]?.length ? s[k] : [{}]) if (!matchShows.includes(x.show) || x.at === undefined) errors.push(`${w}: "${k}" is a list of {at, show}, and show is ${matchShows.join(', ')}`);
+      for (const x of s.faces ?? []) if (s.set !== 'match' || !['neighbour', 'junior'].includes(x.who) || !feelings.includes(x.mood) || x.at === undefined) errors.push(`${w}: "faces" is for the match skit, a list of {at, who, mood}. who is neighbour or junior, and mood is ${feelings.join(', ')}`);
       max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show && unstarred(v.show), 44));
     }
     if (s.type === 'compare') {

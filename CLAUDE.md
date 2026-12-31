@@ -17,7 +17,7 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `clip`: your own video or picture. file (from the script's folder), start (seconds), title, labels {at, text, tone}, fit (`full` or `card`), volume of its own sound.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`, upright only: someone logs in with airplane mode on. code, codeAt, loginAt, app.
-- `skit` with `"set": "match"`, upright only: two neighbours watch the same cricket match, one on TV and one on a phone that runs behind. tv and phone are lists of {at, show}, and show is run, six or out. netAt drops a fast network badge on the phone. The only skit where `neighbour` can speak.
+- `skit` with `"set": "match"`, upright only: two neighbours watch the same cricket match, one on TV and one on a phone that runs behind. tv and phone are lists of {at, show}, and show is run, six or out. netAt drops a fast network badge on the phone. faces is a list of {at, who, mood} for how neighbour and junior act: joy, confused, sad, smug or calm. Without it they follow their own screen. The only skit where `neighbour` can speak.
 - `skit` with `"set": "call"`, upright only: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
 - `screen`, in cartoon, notebook and big: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
 - `host`: a list of {at, mood} for the large host. Moods: explain, point, shock, think, wink, no. Works in `screen` and in every notebook scene except `clip`, where it replaces the small people. The host moves only when `senior` speaks, so keep the small people for conversations. `hostLook` on the video picks senior (default) or young.
@@ -25,7 +25,7 @@ One video is one JSON file. Write JSON first. Change `src/` only when a video ne
 - `chapter`, wide only: title. Numbers itself and starts a YouTube chapter. Any scene can start one with `"chapter": "name"`.
 - `end`, wide only: line, next, cta. 5 to 20 seconds, with empty frames for YouTube's end screen.
 - tone: plain, warn, bad, good.
-- Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
+- Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: cheer (a crowd), coin, ding, pop, whoosh, wrong.
 - `seconds` is the shortest a scene may be. Without voice lines it is the length.
 
 Shapes that work:
@@ -45,13 +45,14 @@ Shapes that work:
 
 ## Voice
 - Each scene has `voice`: a list of {who, say, show?, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor, mummy, or neighbour (match skit only).
-- Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
+- Write Hindi words in Devanagari. For Chatterbox write English words in Devanagari too, and for Supertonic in English letters: "Payment एक बार किया।"
 - `show` is the caption in Roman letters. It is also written to the `.srt` file, so give every line one. It stays off the screen when the scene already shows the same words. Put *stars* around one key word to box it in `screen` scenes, upright notebook scenes and skits. Elsewhere, and in the `.srt`, the stars are dropped.
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Keep it moving: viewers complained about silence between lines. Lines are already about 0.2 s apart, so leave `pause` out of conversation. Before a new step, a reveal or a joke use 2 to 5. Give the last scene `hold: 16`.
 - Give explanations room with `speed: 0.95`, not with silence.
 - The voice records a slightly different take on every machine. Before re-rendering an approved video elsewhere, copy its `.tube/voice/` files too.
 - Short lines blur first when sped up. Keep them at `speed: 1` or lower, and listen to them.
+- Start every new video with `"engine": "chatterbox"`, the more natural voice. Run `setup chatterbox` once first. Without `engine` a script keeps the older Supertonic voice, so leave finished scripts as they are. Write English words in Devanagari for it. Each line can have `emotion` (0.25 to 2, usually .7) and `take` (another number gives another reading), and a person in `voices` can have a `sample` to copy. Only use a sample with its owner's permission. Listen to every line, or check it with speech-to-text: it can add sounds after a line.
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
 ## What goes to YouTube

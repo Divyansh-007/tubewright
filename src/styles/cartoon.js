@@ -55,17 +55,33 @@ const phoneCall = (s, f) => {
 };
 
 // A neighbour celebrates what the TV shows, in huge letters, while the phone in front is still behind. Each reacts to their own screen.
+const FEEL = {
+  joy: {shock: 0, brow: 1.1, mood: -.4, down: 0, turn: 0, tilt: 0, open: .85, sink: 0},
+  calm: {shock: 0, brow: 0, mood: 0, down: .5, turn: .1, tilt: 0, open: 0, sink: 0},
+  confused: {shock: .75, brow: 1.2, mood: .5, down: 0, turn: -.8, tilt: -9, open: 0, sink: 0},
+  sad: {shock: 0, brow: .5, mood: 1.5, down: .85, turn: .1, tilt: 8, open: 0, sink: 34},
+  smug: {shock: 0, brow: .75, mood: -.7, down: .62, turn: .9, tilt: 7, open: 0, sink: 0},
+};
 const match = (s, f) => {
-  const on = (list) => { const x = last(list, f) ?? list[0]; return {...x, n: f - x.at}; }, tv = on(s.tv), ph = on(s.phone), order = ['run', 'six', 'out'], late = order.indexOf(tv.show) > order.indexOf(ph.show);
-  const jump = (n, h) => Math.abs(Math.sin(n / 13 * Math.PI)) * h * (n < 52 ? 1 : .35), six = tv.show === 'six', wave = Math.sin(f / 3.2) * 16;
-  const sad = tv.show === 'out' ? clamp(tv.n / 8) : 0, hear = late && tv.n > 8 ? clamp((tv.n - 8) / 10) : 0, joy = ph.show === 'six' && hear < .5;
-  const L = six ? [[-190, -150 + wave], [190, -150 - wave]] : [[-150 + 40 * sad, 200 - 310 * sad], [150 - 40 * sad, 200 - 310 * sad]], bend = six ? 40 : 40 - 110 * sad;
-  const up = six ? jump(tv.n, 70) : 0, now = last(s.voice, f) ?? s.voice[0], y = 1190 - (joy ? jump(ph.n, 40) : 0), py = 1290 - (joy ? jump(ph.n, 24) : 0);
-  const word = at(540, 432, `${words({run: 'Agli ball...', six: 'SIX!', out: 'OUT!'}[tv.show], {x: 0, y: 0, w: 860, h: 360, max: tv.show === 'run' ? 130 : 290, color: tv.show === 'out' ? '#ff5a4a' : '#fff', stroke: tv.show === 'run' ? 26 : 44})}${at(-320, -118, `<rect x="-88" y="-38" width="176" height="76" rx="16" fill="${C.yellow}" stroke="${O}" stroke-width="8"/>${words('TV PE', {x: 0, y: 0, w: 150, h: 66, max: 56, color: O, stroke: 0})}`, 1, -3)}`, .5 + .5 * back((tv.n + 7) / 9) + Math.sin(f / 7) * .012, -4);
-  return page(`${stadium(f, six)}${six ? burst(540, 520, f, tv.at, 34) : ''}${word}
-    <ellipse cx="285" cy="1853" rx="${190 - up * .6}" ry="28" fill="#06301c" opacity=".4"/>${person(f, {who: 'neighbour', x: 285, y: 1170 - up, s: 1.12, legs: true, turn: sad ? .5 : .25, left: L[0], right: L[1], bendL: bend, bendR: -bend, talk: says(s, f, 'neighbour') || (six && tv.n < 40 ? [.9, .7] : false), brow: six ? .7 : sad, mood: sad, shock: sad * .4}).replace(/<ellipse cx="0" cy="610"[^>]*>/, '')}
-    ${person(f, {who: 'junior', x: 775, y, s: .8, turn: -.1 - .7 * hear, left: [-170, 120], right: [150, 120], bendL: 30, bendR: -30, talk: says(s, f, 'junior'), brow: Math.max(hear, joy ? .6 : 0), mood: hear, shock: hear * .4, down: joy ? 0 : .8 * (1 - hear)})}
-    ${matchPhone(700, py, cricket(f, ph.show, ph.n, 'phoneLive'), s.netAt !== undefined && f >= s.netAt ? pop(f, s.netAt) : 0)}${[[462, 40], [930, -6]].map(([x, d]) => `<ellipse cx="${x}" cy="${py + d}" rx="24" ry="34" fill="#c98148" stroke="${O}" stroke-width="7"/>`).join('')}
+  const on = (list) => { const x = last(list, f) ?? list[0]; return {...x, n: f - x.at}; }, tv = on(s.tv), ph = on(s.phone), order = ['run', 'six', 'out'], late = order.indexOf(tv.show) > order.indexOf(ph.show), six = tv.show === 'six';
+  // How someone feels now, eased in from how they felt before.
+  const feel = (who, own) => {
+    const list = (s.faces ?? []).filter((x) => x.who === who), i = list.findLastIndex((x) => f >= x.at);
+    if (i < 0) return {...FEEL[own], name: own, n: f + 9};
+    const n = f - list[i].at, t = clamp(n / 7), was = FEEL[list[i - 1]?.mood ?? (list[i].at <= 0 ? list[i].mood : own)], now = FEEL[list[i].mood];
+    return {...Object.fromEntries(Object.keys(now).map((k) => [k, was[k] + (now[k] - was[k]) * back(t)])), name: list[i].mood, n};
+  };
+  const him = feel('neighbour', six ? 'joy' : tv.show === 'out' ? 'sad' : 'calm'), kid = feel('junior', ph.show === 'six' ? 'joy' : late ? 'confused' : 'calm');
+  const jump = (n, h) => Math.abs(Math.sin(n / 11 * Math.PI)) * h * (n < 55 ? 1 : .3), up = him.name === 'joy' ? jump(him.n, 120) : 0, hop = kid.name === 'joy' ? jump(kid.n, 70) : 0, wave = Math.sin(f / 2.4) * 26, act = ({brow, mood, shock, turn, tilt, down}) => ({brow, mood, shock: Math.max(0, shock), turn, tilt, down: clamp(down)});
+  const said = says(s, f, 'neighbour'), talks = said && him.name === 'joy' ? [Math.max(said[0], .85), said[1]] : said, flick = talks ? Math.sin(f / 4) * 24 : 0, H = {joy: [[-190, -150 + wave], [190, -150 - wave], 40], smug: [[-128, 190], [214, 10 + flick], -60], sad: [[-110, -110], [110, -110], -70], confused: [[-150, 220], [150, 220], 40], calm: [[-150, 220], [150, 220], 40]}[him.name];
+  const now = last(s.voice, f) ?? s.voice[0], y = 1190 + kid.sink - hop, py = 1290 + kid.sink * 1.3 - hop * .7, jolt = six && tv.n < 26 ? (1 - tv.n / 26) * 13 : 0, open = (x) => x.name === 'joy' && x.n < 34 ? [x.open, .7] : false;
+  const word = at(540, 432, `${words({run: 'Agli ball...', six: 'SIX!', out: 'OUT!'}[tv.show], {x: 0, y: 0, w: 860, h: 360, max: tv.show === 'run' ? 130 : 290, color: tv.show === 'out' ? '#ff5a4a' : '#fff', stroke: tv.show === 'run' ? 26 : 44})}${at(-320, -118, `<rect x="-88" y="-38" width="176" height="76" rx="16" fill="${C.yellow}" stroke="${O}" stroke-width="8"/>${words('TV PE', {x: 0, y: 0, w: 150, h: 66, max: 56, color: O, stroke: 0})}`, 1, -3)}`, .5 + .5 * back((tv.n + 7) / 9) + Math.sin(f / 7) * .012 + (six && tv.n < 40 ? Math.abs(Math.sin(tv.n / 5)) * .05 : 0), -4);
+  const paper = !six || tv.n > 75 ? '' : Array.from({length: 26}, (_, i) => { const x = (i * 211) % 1080, q = tv.n + 14 + (i % 5) * 4; return `<rect x="-9" y="-15" width="18" height="30" fill="${['#ffd35c', '#fff', '#ff8a1f', '#5fb0ff'][i % 4]}" opacity="${clamp((75 - tv.n) / 15)}" transform="translate(${x + Math.sin(q / 6 + i) * 24} ${-120 + ((i * 97) % 500) + q * (9 + i % 4)}) rotate(${q * (6 + i % 7)})"/>`; }).join('');
+  const puzzle = kid.name === 'confused' && kid.n > 5 ? [[-150, -330, -16], [150, -350, 14]].map(([dx, dy, r], i) => at(775 + dx * .8, y + dy * .8, words('?', {x: 0, y: 0, w: 120, h: 150, max: 120, color: C.yellow, stroke: 20}), pop(f, f - kid.n + 5 + i * 5), r + Math.sin(f / 6 + i) * 9)).join('') : '';
+  return page(`<g transform="translate(${Math.sin(f * 2.3) * jolt - 540 * jolt / 380} ${Math.cos(f * 2.9) * jolt - 960 * jolt / 380}) scale(${1 + jolt / 380})">${stadium(f, six)}${six ? burst(540, 520, f, tv.at, 34) : ''}${paper}${word}
+    <ellipse cx="285" cy="1853" rx="${190 - up * .6}" ry="28" fill="#06301c" opacity=".4"/>${person(f, {who: 'neighbour', x: 285, y: 1170 - up, s: 1.12, legs: true, left: H[0], right: H[1], bendL: H[2], bendR: him.name === 'smug' ? 50 : -H[2], talk: talks || open(him), ...act(him)}).replace(/<ellipse cx="0" cy="610"[^>]*>/, '')}
+    ${person(f, {who: 'junior', x: 775, y, s: .8, left: [-170, 120], right: [150, 120], bendL: 30, bendR: -30, talk: says(s, f, 'junior') || open(kid), ...act(kid)})}${puzzle}
+    ${matchPhone(700, py, cricket(f, ph.show, ph.n, 'phoneLive'), s.netAt !== undefined && f >= s.netAt ? pop(f, s.netAt) : 0)}${[[462, 40], [930, -6]].map(([x, d]) => `<ellipse cx="${x}" cy="${py + d}" rx="24" ry="34" fill="#c98148" stroke="${O}" stroke-width="7"/>`).join('')}</g>
     ${edges}${now.show ? `<rect x="50" y="616" width="980" height="172" rx="26" fill="#fff" stroke="${O}" stroke-width="10"/>${strip(now, f, now === s.voice[0])}` : ''}`);
 };
 

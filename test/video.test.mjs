@@ -83,14 +83,15 @@ test('the call skit draws, and a missing part is named', () => {
   assert.match(checkScript(skit).join(), /missing message/);
 });
 test('the match skit draws, and mistakes in it are named', () => {
-  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'match', tv: [{at: 0, show: 'run'}, {at: 'v0', show: 'six'}, {at: 'v1', show: 'out'}], phone: [{at: 0, show: 'run'}, {at: 'v1', show: 'six'}], netAt: 'v1', voice: [{who: 'neighbour', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'match', tv: [{at: 0, show: 'run'}, {at: 'v0', show: 'six'}, {at: 'v1', show: 'out'}], phone: [{at: 0, show: 'run'}, {at: 'v1', show: 'six'}], netAt: 'v1', faces: ['joy', 'confused', 'sad', 'smug', 'calm'].flatMap((mood, i) => [{at: i * 12, who: 'neighbour', mood}, {at: i * 12 + 5, who: 'junior', mood}]), voice: [{who: 'neighbour', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
   assert.deepEqual(checkScript(skit), []);
   assert.match(checkScript({...skit, format: 'wide'}).join(), /upright|wide/);
   const video = applyTiming(skit, skit.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4})));
   for (let f = 0; f < totalFrames(video); f++) assert.doesNotMatch(drawFrame(video, f), /NaN|undefined|Infinity/, `frame ${f}`);
   skit.scenes[0].tv[0].show = 'four';
+  skit.scenes[0].faces[0].mood = 'angry';
   delete skit.scenes[0].phone;
-  assert.match(checkScript(skit).join(), /missing phone.*show is run, six, out/);
+  assert.match(checkScript(skit).join(), /missing phone.*show is run, six, out.*mood is joy/);
   assert.match(checkScript({scenes: [{type: 'skit', set: 'call', style: 'cartoon', message: 'a', askAt: 0, voice: [{who: 'neighbour', say: 'a'}]}]}).join(), /only appears in the match/);
 });
 test('lips follow the recorded voice, upright and wide', () => {
@@ -113,6 +114,26 @@ test('an unknown sound is refused', () => {
   const bad = structuredClone(source);
   bad.scenes[0].sfx = [{at: 0, sound: 'boom'}];
   assert.match(checkScript(bad).join(), /boom/);
+});
+test('acting settings need the voice that can act', () => {
+  const video = structuredClone(source);
+  Object.assign(video.scenes[0].voice[0], {emotion: 1.2, take: 2});
+  assert.match(checkScript(video).join('\n'), /"emotion" needs.*\n.*"take" needs/);
+  video.engine = 'chatterbox';
+  video.voices = {junior: {sample: 'me.wav', emotion: .5}};
+  assert.deepEqual(checkScript(video), []);
+  Object.assign(video.scenes[0].voice[0], {emotion: 3, take: 0});
+  assert.match(checkScript(video).join('\n'), /from 0.25 to 2\n.*whole number/);
+  assert.match(checkScript({...video, engine: 'x'}).join(), /use supertonic, chatterbox/);
+});
+test('made-up sounds after a line are cut, and the line is kept', {skip: !fs.existsSync(new URL('../.tube/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
+  const code = `import sys; sys.path.insert(0, 'src')
+import numpy as np, chatterbox_voice as c
+sr = 24000; tone = lambda s: .2 * np.sin(np.arange(int(s * sr)) * .1).astype('f4'); quiet = lambda s: np.zeros(int(s * sr), 'f4')
+a = np.concatenate([tone(1), quiet(.3), tone(1), quiet(.3), tone(1)])
+print(round(len(c.cut_tail(a, sr, 1.8 * c.FRAME)) / sr, 1), round(len(c.cut_tail(a[:int(2.3 * sr)], sr, 2.2 * c.FRAME)) / sr, 1))`;
+  const r = spawnSync('.tube/venv/bin/python', ['-c', code], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
+  assert.equal(r.stdout.trim(), '2.4 2.3', r.stderr);
 });
 test('mistakes are explained', () => {
   const bad = structuredClone(source);
