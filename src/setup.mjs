@@ -5,13 +5,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {KitError, home, modelDir, python, root} from './paths.mjs';
+import {KitError, chatterbox, home, modelDir, python, root} from './paths.mjs';
 import {hyperframes} from './hyperframes.mjs';
 
 const MODEL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${path.basename(modelDir)}.tar.bz2`;
 const SHA256 = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427';
 const run = (cmd, args) => { const r = spawnSync(cmd, args, {stdio: 'inherit'}); if (r.status !== 0) throw new KitError(`This step failed: ${cmd} ${args.join(' ')}`); };
 const has = (cmd, args) => spawnSync(cmd, args, {stdio: 'ignore'}).status === 0;
+
+// Chatterbox needs its own Python folder and a much larger download. Plain HTTPS works on more networks than Hugging Face's own transfer service, Xet.
+export const setupChatterbox = () => {
+  if (!fs.existsSync(python) || !fs.existsSync(modelDir)) throw new KitError('Run "npm run tube -- setup" first.');
+  if (!fs.existsSync(chatterbox.python)) {
+    const good = 'import sys; sys.exit(0 if (3,10) <= sys.version_info < (3,14) else 1)';
+    const py = ['python3.11', 'python3.12', 'python3.13', 'python3.10', 'python3'].find((p) => has(p, ['-c', good]));
+    if (!py) throw new KitError('Chatterbox needs Python 3.10 to 3.13. On a Mac: brew install python@3.11');
+    run(py, ['-m', 'venv', path.join(home, 'chatterbox')]);
+  }
+  console.log('Installing Chatterbox. This is a large download, so it can take a while.');
+  run(chatterbox.python, ['-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', '-r', path.join(root, 'requirements-chatterbox.txt')]);
+  console.log('Downloading the Chatterbox voice (about 3.2 GB). It puts an inaudible watermark in everything it says. See THIRD_PARTY.md.');
+  const r = spawnSync(chatterbox.python, [path.join(root, 'src', 'chatterbox_voice.py')], {input: JSON.stringify({download: true, model: chatterbox.model}), stdio: ['pipe', 'inherit', 'inherit'], env: {...process.env, HF_HUB_DISABLE_TELEMETRY: '1', HF_HUB_DISABLE_XET: '1'}});
+  if (r.status !== 0) throw new KitError('The Chatterbox download failed. Run the same command again to continue.');
+  fs.writeFileSync(path.join(chatterbox.model, 'done'), '');
+  console.log('Chatterbox is ready. Put "engine": "chatterbox" at the top of a video to use it.');
+};
 
 export const setup = async () => {
   if (!has('ffmpeg', ['-version'])) throw new KitError('FFmpeg is missing. On a Mac: brew install ffmpeg');

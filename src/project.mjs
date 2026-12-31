@@ -7,18 +7,27 @@ import {checkScript, checkTiming} from './check.mjs';
 import {checkChapters} from './publish.mjs';
 import {clipBox} from './clip.js';
 import {cut, probe} from './media.mjs';
-import {KitError, home, modelDir, python, root} from './paths.mjs';
+import {KitError, chatterbox, home, modelDir, python, root} from './paths.mjs';
 
 // Voice numbers 1 to 10. A video can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
 export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, mummy: {voice: 4, speed: 1.05}, neighbour: {voice: 7, speed: 1}};
 
-export const runPython = (file, job) => {
+// How strongly Chatterbox acts a line that has no emotion of its own.
+export const EMOTION = .7;
+
+// loud shows progress and errors as they happen, for slow work.
+export const runPython = (file, job, loud) => {
   if (!fs.existsSync(python) || !fs.existsSync(modelDir)) throw new KitError('The voice is not installed yet. Run "npm run tube -- setup" once.');
-  const r = spawnSync(python, [path.join(root, 'src', file)], {input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 1 << 26});
-  if (r.status !== 0) throw new KitError(`The sound failed:\n${r.stderr || r.error}`);
+  const r = spawnSync(python, [path.join(root, 'src', file)], {input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['pipe', 'pipe', loud ? 'inherit' : 'pipe']});
+  if (r.status !== 0) throw new KitError(`The sound failed:\n${r.stderr || r.error || 'The reason is above.'}`);
   return r.stdout;
 };
-export const speak = (lines, sayAs = {}) => lines.length ? JSON.parse(runPython('voice.py', {model: modelDir, cache: path.join(home, 'voice'), lexicon: path.join(root, 'src', 'lexicon.json'), say_as: sayAs, lines}).trim().split('\n').pop()) : [];
+export const speak = (lines, sayAs = {}) => {
+  if (!lines.length) return [];
+  const slow = lines.some((l) => l.engine === 'chatterbox');
+  if (slow && !fs.existsSync(path.join(chatterbox.model, 'done'))) throw new KitError('The Chatterbox voice is not installed yet. Run "npm run tube -- setup chatterbox" once.');
+  return JSON.parse(runPython('voice.py', {model: modelDir, chatterbox, cache: path.join(home, 'voice'), lexicon: path.join(root, 'src', 'lexicon.json'), say_as: sayAs, lines}, slow).trim().split('\n').pop());
+};
 
 // style, if given, replaces every style named in the script.
 export const load = (file, style) => {
@@ -38,7 +47,14 @@ export const load = (file, style) => {
   const lines = source.scenes.flatMap((s) => s.voice ?? []).map((l) => {
     const v = {...VOICES[l.who], ...source.voices?.[l.who]};
     if (l.audio) return {audio: path.resolve(folder, l.audio)};
-    return {say: l.say, voice: v.voice, speed: Math.round(v.speed * (l.speed ?? 1) * 1000) / 1000, lang: source.lang ?? 'hi'};
+    const lang = source.lang ?? 'hi';
+    // Chatterbox already talks at a natural pace, so the built-in speeds are only for Supertonic.
+    if (source.engine === 'chatterbox') {
+      const speed = (source.voices?.[l.who]?.speed ?? 1) * (l.speed ?? 1), sample = v.sample && path.resolve(folder, v.sample);
+      if (sample && !fs.existsSync(sample)) throw new KitError(`There is no voice sample at ${sample}`);
+      return {engine: 'chatterbox', say: l.say, voice: v.voice, sample, emotion: l.emotion ?? v.emotion ?? EMOTION, take: l.take ?? 1, speed: Math.round(speed * 1000) / 1000, lang};
+    }
+    return {say: l.say, voice: v.voice, speed: Math.round(v.speed * (l.speed ?? 1) * 1000) / 1000, lang};
   });
   const video = applyTiming(source, speak(lines, source.sayAs));
   stop([...checkTiming(video), ...checkChapters(video)]);
@@ -49,7 +65,7 @@ export const load = (file, style) => {
 const FONTS = [['kalam', 700], ['fira-code', 700], ['anton', 400], ['baloo-2', 700]];
 
 // Length of each file in src/sounds, in seconds.
-const SOUNDS = {coin: 1.05, ding: 1.82, pop: .27, whoosh: .39, wrong: .37};
+const SOUNDS = {cheer: 2.8, coin: 1.05, ding: 1.82, pop: .27, whoosh: .39, wrong: .37};
 
 // Every sound in the video and when it starts, in seconds.
 export const soundList = (video) => {

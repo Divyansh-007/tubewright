@@ -20,7 +20,7 @@ Tubewright is for people who explain things in Hinglish on YouTube. You write wh
 
 It began as a copy of [Reelwright](https://github.com/Divyansh-007/reelwright), which makes Instagram Reels. The Shorts part comes from there. Wide videos, clips, chapters and thumbnails are new here.
 
-Version 0.4. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
+Version 0.5. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first video](#your-first-video) · [Short or wide](#short-or-wide) · [Scenes](#scenes) · [Your own clips](#your-own-clips) · [Looks](#looks) · [Timing](#timing) · [Voices](#voices) · [Sound](#sound-effects) · [Thumbnail and chapters](#thumbnail-chapters-and-description) · [Commands](#commands) · [Before you upload](#before-you-upload) · [Problems](#problems) · [How it works](#how-it-works) · [Licence](#licence)
 
@@ -132,6 +132,7 @@ These settings go at the top of the file, beside `scenes`:
 | `headline` | The line that stays on top in the notebook style |
 | `title`, `description`, `sources`, `hashtags`, `thumbnail`, `opening` | What you upload with the video. See [Thumbnail, chapters and description](#thumbnail-chapters-and-description) |
 | `hostLook` | Who the [host](#the-host) is: `senior`, or `young` in a yellow hoodie |
+| `engine` | Which voice model speaks: `supertonic`, used if you leave it out, or the more natural [`chatterbox`](#a-more-natural-voice) |
 | `cover` | Without a `thumbnail`, the frame that is used instead. There are 30 frames in a second |
 | `music` | Your own music file. See [Sound effects and music](#sound-effects) |
 | `voices` | Changes who sounds like what. See [Voices](#voices) |
@@ -209,7 +210,7 @@ The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
 
 ### Captions and step tags
 
-- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in upright notebook scenes and skits. Everywhere else, and in the subtitle file, they are left out.
+- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in upright notebook scenes and skits. Everywhere else, and in the subtitle file, they are left out. A caption can take two lines: the phone, laptop or window stays below it, even when the camera moves in.
 - **Step tag.** `"step": "2/4"` or `"step": "2/4 Laptop"` shows how far along the story is. It works in `screen` scenes and in the notebook style.
 
 ### Skits
@@ -223,7 +224,7 @@ A skit happens in one of four places:
 | `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
 | `plane` | Someone logs in while their phone is in airplane mode. Upright only | `code`, `codeAt`, `loginAt`, `app` |
 | `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew. Upright only | `message`, `askAt` |
-| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind. Upright only | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), and `netAt` for a fast network badge |
+| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind. Upright only | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), `netAt` for a fast network badge, and `faces`, a list of `at`, `who` and `mood` (`joy`, `confused`, `sad`, `smug` or `calm`) |
 
 A shape that works for a Short is hook, the obvious answer proved wrong, what really happens, one more twist, then the name of the idea. For a wide video, open with a story and give each part a `chapter`.
 
@@ -299,9 +300,34 @@ That saves `out/say.wav`. To use it in a video, add this at the top of the file:
 
 **To use your own voice,** record a line and write `"audio": "my-line.wav"` in place of `"say"`. The path starts from the script's folder.
 
+### A more natural voice
+
+Tubewright has two voice models. Supertonic is small and fast. [Chatterbox](https://github.com/resemble-ai/chatterbox) sounds closer to a real person and can act, but it is much larger and slower. Install it once, after the normal setup:
+
+    npm run tube -- setup chatterbox
+
+It needs Python 3.10 to 3.13, about 10 GB of free disk space and about 8 GB of free memory. Without an Nvidia graphics card, each second of speech takes roughly 5 seconds to make. Finished lines are reused, so only new or changed ones take time.
+
+Then add `"engine": "chatterbox"` at the top of a video. It works for Shorts and wide videos, and Claude uses it for every new one. Scripts without `engine` keep the Supertonic voice they were made with. These are optional:
+
+| Setting | Where | What it does |
+| --- | --- | --- |
+| `emotion` | A voice line, or a person in `voices` | How strongly the line is acted, from 0.25 to 2. It is 0.7 if you leave it out. Try 0.5 for an explanation and 1.2 for a shout |
+| `take` | A voice line | `"take": 2` says the same line again in a different way. Any whole number works |
+| `sample` | A person in `voices` | A clean recording of 5 to 10 seconds for the voice to copy, such as `"junior": {"sample": "my-voice.wav"}`. The path starts from the script's folder |
+
+Without a `sample`, Chatterbox copies the numbered voice that the person already has. The mood of a sample carries over too, so an excited sample gives excited lines.
+
+- **Write English words in Devanagari** for Chatterbox, such as `फ़ोन` for phone.
+- **Listen to every line.** Each take is a little different, and Chatterbox can add made-up sounds after a line. Tubewright cuts those off, but it can miss one. If a line sounds wrong, change its `take`.
+- **Only copy a voice with permission.** Use your own voice, or one whose owner has agreed.
+- **Everything it says carries an inaudible watermark** that marks it as AI speech.
+
+To hear one line: `npm run tube -- say "आज तो मज़ा आ गया!" --engine chatterbox`
+
 ## Sound effects
 
-Any scene can play `coin`, `ding`, `pop`, `whoosh` or `wrong`:
+Any scene can play `cheer`, `coin`, `ding`, `pop`, `whoosh` or `wrong`:
 
     "sfx": [{"at": "v1", "sound": "ding", "volume": 0.25}]
 
@@ -328,6 +354,7 @@ Every `chapter` scene starts a chapter, and so does any scene with `"chapter": "
 | Command | What it does |
 | --- | --- |
 | `npm run tube -- setup` | Installs the voice and the browser, once |
+| `npm run tube -- setup chatterbox` | Also installs the [more natural voice](#a-more-natural-voice) |
 | `npm run tube -- check <file>` | Makes the voice and looks for mistakes, such as text that is too long |
 | `npm run tube -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
 | `npm run tube -- preview <file>` | Opens a live preview, without music. It keeps running, and prints how to stop it |
@@ -357,6 +384,7 @@ Check the facts in any script before you post it, whoever wrote it.
 | You see | Do this |
 | --- | --- |
 | "The voice is not installed yet" | Run `npm run tube -- setup` |
+| "The Chatterbox voice is not installed yet" | Run `npm run tube -- setup chatterbox` |
 | "FFmpeg is missing" or "Python 3.10 or newer is missing" | Install it as in [Quick start](#quick-start), then run setup again |
 | "Fix these first" | The lines below it name the scene and what is wrong |
 | A word is unclear | Lower `speed` on that line, or respell the word. See [Voices](#voices) |
@@ -367,7 +395,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/tubewright/is
 ## How it works
 
 1. **Check.** The script is checked for missing fields, long text and unknown names.
-2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Long pauses inside a line are shortened. Lines you haven't changed are reused, so a take you like stays the same until you delete `.tube/voice/`. Another computer will record a slightly different take.
+2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer, or [Chatterbox](https://github.com/resemble-ai/chatterbox) does if you chose it. Long pauses inside a line are shortened. Lines you haven't changed are reused, so a take you like stays the same until you delete `.tube/voice/`. Another computer will record a slightly different take.
 3. **Time.** The length of each spoken line sets when everything moves.
 4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures. [HyperFrames](https://github.com/heygen-com/hyperframes) turns each scene into a piece of video.
 5. **Join.** FFmpeg joins the scenes and adds the mixed sound.
@@ -396,4 +424,4 @@ Please run `npm test`, attach a still of anything you drew, and update this page
 
 ## Licence
 
-The code is [MIT](LICENSE). The voice and other tools have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The one to know about is the voice: it can be used commercially, but not for some things, such as impersonating someone without their consent.
+The code is [MIT](LICENSE). The voice and other tools have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The one to know about is the Supertonic voice: it can be used commercially, but not for some things, such as impersonating someone without their consent.

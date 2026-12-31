@@ -1,9 +1,11 @@
-"""Speaks the lines of a video with Supertonic 3, offline. The CLI sends a job as JSON on stdin and reads JSON from stdout."""
+"""Speaks the lines of a video, offline, with Supertonic 3 or, through chatterbox_voice.py, Chatterbox. The CLI sends a job as JSON on stdin and reads JSON from stdout."""
 import hashlib, json, os, re, subprocess, sys
 import numpy as np
 import soundfile as sf
 
 STEPS = 12
+# Chatterbox copies the sound of a short sample. These lines, spoken by a Supertonic voice, are the sample when a video brings none.
+SAMPLE = ["अरे सुनो, ये बात बहुत मज़ेदार है!", "तुम्हें पता है, अंदर क्या होता है?", "चलो, मैं आसान भाषा में समझाता हूँ।"]
 
 def load_lexicon(path):
     with open(path, encoding="utf-8") as f:
@@ -87,22 +89,46 @@ class Supertonic:
         r = self.tts.generate(text, g)
         return np.array(r.samples, dtype=np.float32), r.sample_rate
 
+def fingerprint(path):
+    with open(path, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
+
 def main():
     job = json.load(sys.stdin)
     os.makedirs(job["cache"], exist_ok=True)
     lexicon = {**load_lexicon(job["lexicon"]), **{k.lower(): v for k, v in job.get("say_as", {}).items()}}
-    engine, out = None, []
+    engine, out, todo = None, [], {}
+    at = lambda key: os.path.join(job["cache"], hashlib.sha256(key).hexdigest()[:16] + ".wav")
+    for l in job["lines"]:
+        if l.get("engine") != "chatterbox": continue
+        if not l.get("sample"):
+            l["sample"] = os.path.join(job["cache"], f"sample-{l['voice']}.wav")
+            if not os.path.exists(l["sample"]):
+                engine = engine or Supertonic(job["model"])
+                said = [engine.speak(t, l["voice"], "hi") for t in SAMPLE]
+                sf.write(l["sample"], np.concatenate([tighten(clean(a, sr), sr) for a, sr in said]), said[0][1])
+        l["text"] = respell(l["say"], lexicon, l["voice"])
+        raw = at(json.dumps(["chatterbox", fingerprint(l["sample"]), l["emotion"], l["take"], l["lang"], l["text"]]).encode())
+        l["raw"] = raw[:-4] + "-raw.wav"
+        if not os.path.exists(l["raw"]): todo[l["raw"]] = {k: l[k] for k in ("text", "lang", "sample", "emotion", "take")} | {"file": l["raw"]}
+    if todo:
+        lines = sorted(todo.values(), key=lambda t: t["sample"])
+        r = subprocess.run([job["chatterbox"]["python"], os.path.join(os.path.dirname(os.path.abspath(__file__)), "chatterbox_voice.py")], input=json.dumps({"model": job["chatterbox"]["model"], "lines": lines}).encode(), stdout=subprocess.DEVNULL, env={**os.environ, "HF_HUB_OFFLINE": "1", "TQDM_DISABLE": "1"})
+        if r.returncode: raise SystemExit("Chatterbox stopped before it was done.")
     for l in job["lines"]:
         if l.get("audio"):
             a, sr = sf.read(l["audio"], dtype="float32")
             a = a if a.ndim == 1 else a.mean(axis=1)
             with open(l["audio"], "rb") as f: key = f.read()
+        elif l.get("raw"):
+            a, sr = sf.read(l["raw"], dtype="float32")
+            key = f"{os.path.basename(l['raw'])} {l['speed']}".encode()
         else:
             text = respell(l["say"], lexicon, l["voice"])
             key = json.dumps(["supertonic-3", "tempo", STEPS, l["voice"], l["speed"], l["lang"], text]).encode()
-        path = os.path.join(job["cache"], hashlib.sha256(key).hexdigest()[:16] + ".wav")
+        path = at(key)
         if not os.path.exists(path):
-            if not l.get("audio"):
+            if l.get("raw"): a = tempo(a, sr, l["speed"])
+            elif not l.get("audio"):
                 engine = engine or Supertonic(job["model"])
                 a, sr = engine.speak(text, l["voice"], l["lang"])
                 a = tempo(a, sr, l["speed"])
