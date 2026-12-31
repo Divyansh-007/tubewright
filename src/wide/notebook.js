@@ -1,20 +1,20 @@
 // The notebook style for wide videos, 1920x1080. The page fills the left, and people stand on the right.
-import {captionNow, last, ramp, stepTag, svg, talkOf} from '../styles/kit.js';
-import {at, line, person, propFor, props} from '../styles/cartoon-parts.js';
+import {captionNow, last, lit, mouthOf, ramp, stepTag, svg} from '../styles/kit.js';
+import {at, defs, line, person, propFor, props} from '../styles/cartoon-parts.js';
 import {C, advance, arrow, card, headline, note, pop, stepRow, tag, tone, width, write} from '../styles/notebook.js';
 import {host} from '../styles/host.js';
 import {screenScene} from '../styles/screen.js';
+import {page as sheet} from '../styles/light.js';
 
 const X = 740; // The middle of the page area, which runs from 90 to 1390.
-const paper = `<rect width="1920" height="1080" fill="${C.paper}"/>${Array.from({length: 14}, (_, i) => `<path d="M0 ${70 + i * 72} H1920" stroke="${C.rule}" stroke-width="3"/>`).join('')}<path d="M46 0 V1080" stroke="${C.margin}" stroke-width="4"/>`;
 const order = ['junior', 'interviewer', 'vendor', 'mummy', 'senior'];
 const people = (s, f) => {
-  if (s.host) return host(f, {x: 1650, y: 690, s: .68, moods: s.host, look: s.hostLook, flip: true, talk: talkOf(s, 'senior').some(([a, b]) => f >= a + 1 && f < b - 2)});
+  if (s.host) return host(f, {x: 1650, y: 690, s: .68, moods: s.host, look: s.hostLook, flip: true, rim: '#ffffff', mouth: mouthOf(s, f) || undefined});
   const said = [...new Set((s.voice ?? []).map((v) => v.who))], here = order.filter((w) => said.includes(w));
   for (const w of ['junior', 'senior']) if (here.length < 2 && !here.includes(w)) here.push(w);
   const xs = here.length > 2 ? [1490, 1645, 1800] : [1535, 1755], live = last(s.voice ?? [], f)?.who, focus = here.indexOf(live);
   return line('M1420 890 H1880', C.ink, 7) + here.slice(0, 3).map((who, i) => {
-    const talk = talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3), lift = talk ? 1 : 0;
+    const talk = mouthOf(s, f, who), lift = talk ? 1 : 0;
     return person(f, {who, x: xs[i], y: 590, s: here.length > 2 ? .44 : .5, legs: true, left: [-(170 + 14 * Math.sin(f / 7) * lift), lift ? -10 + 26 * Math.sin(f / 9) : 215], right: [140, 235], bendL: lift ? -40 : 40, turn: talk || focus < 0 ? -.4 : Math.sign(focus - i) * .75, talk, brow: talk ? .3 : 0});
   }).join('');
 };
@@ -24,7 +24,7 @@ const caption = (s, f) => {
   const size = Math.min(54, 1500 / width(t, 1)), w = width(t, size) + 70;
   return card(960 - w / 2, 936, w, 88, C.ink) + write(t, {x: 960, y: 980, w: w - 30, h: 84, max: size});
 };
-const page = (s, f, inner, crowd = true) => svg(`${paper}${s.step ? stepTag(s.step, {...tag, x: 1876, y: 108}) : ''}${inner}${crowd ? people(s, f) : ''}${caption(s, f)}`, 1920, 1080);
+const page = (s, f, inner, crowd = true) => svg(`${defs}${sheet(f, 1920, 1080)}${s.step ? stepTag(s.step, {...tag, x: 1876, y: 108}) : ''}${inner}${crowd ? people(s, f) : ''}${caption(s, f)}`, 1920, 1080);
 const top = (s, f) => s.headline ? headline(s.headline, f, {cx: X, y: 105, h: 110, max: 80, w: 1280}) : '';
 
 const hook = (s, f) => page(s, f, `${write(s.line1, {x: X, y: 120, w: 1250, h: 110, max: 96})}${headline(s.line2, f, {cx: X, y: 290, h: 190, max: 160, w: 1280})}
@@ -43,7 +43,7 @@ const flow = (s, f) => {
   const rh = Math.min(92, (h - 100) / Math.max(2, ...slots.map((m) => m.length)));
   const cards = s.nodes.map((name, i) => {
     const x = cx(i) - w / 2, live = cross && f < cross.at + 24 && (cross.from === i || cross.to === i);
-    return `${card(x, y, w, h, live ? C.blue : C.ink)}${at(x + 54, y + 76, (props[s.icons?.[i] ?? propFor(name)] ?? props.server)(f), .21)}${write(name, {x: cx(i) + 34, y: y + 46, w: w - 140, h: 74, max: 56})}<path d="M${x} ${y + 90} H${x + w}" stroke="${C.ink}" stroke-width="4"/>${slots[i].map((list, j) => {
+    return `${card(x, y, w, h, live ? C.blue : C.ink)}${at(x + 54, y + 76, lit((props[s.icons?.[i] ?? propFor(name)] ?? props.server)(f)), .21)}${write(name, {x: cx(i) + 34, y: y + 46, w: w - 140, h: 74, max: 56})}<path d="M${x} ${y + 90} H${x + w}" stroke="${C.ink}" stroke-width="4"/>${slots[i].map((list, j) => {
       const m = last(list, f);
       if (!m) return '';
       const [ink, fill] = tone(m.tone);
@@ -80,7 +80,7 @@ const chapter = (s, f) => page(s, f, `<circle cx="280" cy="530" r="${150 * pop(f
 const end = (s, f) => page(s, f, `${headline(s.line, f, {cx: X, y: 115, h: 140, max: 100, w: 1280})}<rect x="110" y="250" width="860" height="484" rx="20" fill="#eaf1ff" stroke="${C.ink}" stroke-width="6" stroke-dasharray="26 18"/>${write(s.next ?? 'Agla video', {x: 540, y: 800, w: 820, h: 90, max: 68})}
   <circle cx="1200" cy="490" r="150" fill="#eaf1ff" stroke="${C.ink}" stroke-width="6" stroke-dasharray="26 18"/>${write(s.cta ?? 'Subscribe', {x: 1200, y: 710, w: 400, h: 110, max: 62})}`);
 
-const screen = screenScene(() => ({back: paper, step: tag, caption: {advance, ink: C.ink, box: C.yellow, boxInk: C.ink}}), 'right');
+const screen = screenScene((s, f) => ({back: sheet(f, 1920, 1080), glow: false, rim: '#ffffff', step: tag, caption: {advance, ink: C.ink, box: C.yellow, boxInk: C.ink}}), 'right');
 
 export {background, text, dim} from '../styles/notebook.js';
 export const handle = 'top:24px;right:44px;font-size:34px';

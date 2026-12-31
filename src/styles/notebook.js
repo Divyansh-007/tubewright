@@ -1,8 +1,9 @@
 // Notebook: an exercise book page. The headline stays on top, one drawing changes in the middle, and people stand below and talk.
-import {balooAdvance as advance, esc, fit, last, ramp, spokenWords, stepTag, svg, talkOf} from './kit.js';
-import {at, back, line, person, propFor, props} from './cartoon-parts.js';
+import {balooAdvance as advance, esc, fit, last, lit, mouthOf, ramp, spokenWords, stepTag, svg} from './kit.js';
+import {at, back, defs, line, person, propFor, props} from './cartoon-parts.js';
 import {host} from './host.js';
 import {screenScene} from './screen.js';
+import {page as sheet} from './light.js';
 
 const C = {ink: '#1d2a4d', dim: '#64719a', paper: '#fbfcff', rule: '#d5e1f7', margin: '#ff9aa8', yellow: '#ffe14a', blue: '#2563eb'};
 const tones = {bad: ['#d92f3a', '#ffe4e6'], good: ['#0d8a57', '#d8f7e6'], warn: ['#a85f00', '#ffefc9']};
@@ -13,11 +14,9 @@ const rows = (t, o) => fit(t, {lead: LEAD, advance, ...o});
 const row = (t, x, y, size, color, anchor = 'middle') => `<text x="${x}" y="${y + size * .33}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${esc(t)}</text>`;
 // Text centred on x and y, as large as the box allows.
 const write = (t, {x, y, color = C.ink, ...o}) => { const {size, lines} = rows(t, o); return lines.map((l, i) => row(l, x, y + (i - (lines.length - 1) / 2) * size * LEAD, size, color)).join(''); };
-const card = (x, y, w, h, stroke, fill = '#fff', o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="6" ${o}/>`;
+const card = (x, y, w, h, stroke, fill = '#fff', o = '') => `<rect x="${x + 6}" y="${y + 11}" width="${w}" height="${h}" rx="20" fill="#3a2c50" opacity=".2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="5" ${o}/>`;
 const pop = (f, from, len = 9) => back((f - from) / len);
 const arrow = (a, b, y, color) => { const d = Math.sign(b - a); return line(`M${a} ${y} H${b} M${b - d * 20} ${y - 16} L${b} ${y} L${b - d * 20} ${y + 16}`, color, 7); };
-
-const paper = `<rect width="1080" height="1920" fill="${C.paper}"/>${Array.from({length: 26}, (_, i) => `<path d="M0 ${110 + i * 72} H1080" stroke="${C.rule}" stroke-width="3"/>`).join('')}<path d="M46 0 V1920" stroke="${C.margin}" stroke-width="4"/>`;
 
 // Marker strokes sweep in behind each line.
 const headline = (t, f, {cx = 540, y = 340, h = 170, max = 82, w = 940, from = -30} = {}) => {
@@ -41,21 +40,21 @@ const caption = (s, f) => {
 const tag = {ink: C.ink, fill: C.blue, on: '#fff'};
 const order = ['junior', 'interviewer', 'vendor', 'senior'];
 const people = (s, f) => {
-  if (s.host) return host(f, {x: 440, y: 1424, s: .87, moods: s.host, look: s.hostLook, talk: talkOf(s, 'senior').some(([a, b]) => f >= a + 1 && f < b - 2)});
+  if (s.host) return host(f, {x: 440, y: 1424, s: .87, moods: s.host, mouth: mouthOf(s, f) || undefined, look: s.hostLook, rim: '#ffffff'});
   const here = order.filter((w) => ['junior', 'senior'].includes(w) || s.voice?.some((v) => v.who === w)), gap = [380, 380, 380, 250, 200][here.length], x = (i) => 465 + (i - (here.length - 1) / 2) * gap;
   const live = last(s.voice ?? [], f)?.who ?? 'senior', focus = here.indexOf(live);
   return line('M90 1442 H840', C.ink, 7) + here.map((who, i) => {
-    const talk = talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3), side = Math.sign(465 - x(i)) || 1, lift = talk ? 1 : 0;
+    const talk = mouthOf(s, f, who), side = Math.sign(465 - x(i)) || 1, lift = talk ? 1 : 0;
     const hand = [side * (190 + 14 * Math.sin(f / 7) * lift), lift ? -10 + 26 * Math.sin(f / 9) : 215], rest = [-side * 140, 235];
     return person(f, {who, x: x(i), y: 1186, s: .42, legs: true, left: side < 0 ? hand : rest, right: side < 0 ? rest : hand, bendL: side < 0 && lift ? -40 : 40, bendR: side > 0 && lift ? 40 : -40, turn: talk ? side * .5 : Math.sign(focus - i) * .75, talk, brow: talk ? .3 : 0});
   }).join('');
 };
-const page = (s, f, inner) => svg(`${paper}${s.step ? stepTag(s.step, tag) : ''}${inner}${s.host ? people(s, f) + caption(s, f) : caption(s, f) + people(s, f)}`);
+const page = (s, f, inner) => svg(`${defs}${sheet(f)}${s.step ? stepTag(s.step, tag) : ''}${inner}${s.host ? people(s, f) + caption(s, f) : caption(s, f) + people(s, f)}`);
 // The handle or a step tag above pushes the headline down a little.
 const low = (s) => s.step || s.host ? {y: 368, h: 140} : {};
 const top = (s, f) => s.headline ? headline(s.headline, f, low(s)) : '';
 
-const note = (f, from, x, y, w, h, color, r, inner) => f < from ? '' : at(x + w / 2, y + h / 2, `<path d="M${-w / 2} ${-h / 2} H${w / 2} V${h / 2 - 34} L${w / 2 - 40} ${h / 2} H${-w / 2}Z" fill="${color}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${w / 2} ${h / 2 - 34} H${w / 2 - 40} V${h / 2}Z" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><rect x="-60" y="${-h / 2 - 18}" width="120" height="34" fill="#b9d3ff" opacity=".85"/>${inner}`, pop(f, from), r);
+const note = (f, from, x, y, w, h, color, r, inner) => f < from ? '' : at(x + w / 2, y + h / 2, `<path d="M${-w / 2 + 10} ${-h / 2 + 14} H${w / 2 + 12} V${h / 2 + 16} H${-w / 2 + 4}Z" fill="#3a2c50" opacity=".22"/><path d="M${-w / 2} ${-h / 2} H${w / 2} V${h / 2 - 34} L${w / 2 - 40} ${h / 2} H${-w / 2}Z" fill="${color}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${w / 2} ${h / 2 - 34} H${w / 2 - 40} V${h / 2}Z" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><rect x="-60" y="${-h / 2 - 18}" width="120" height="34" fill="#b9d3ff" opacity=".85"/>${inner}`, pop(f, from), r);
 
 const hook = (s, f) => page(s, f, `${write(s.line1, {x: 540, y: 335, w: 940, h: 90, max: 80})}${headline(s.line2, f, {y: 450, h: 130, max: 112})}
   ${s.alerts.map((a, i) => { const [ink, fill] = a.tone ? tone(a.tone) : i ? tone('bad') : [C.ink, '#fff3a6'], one = s.alerts.length < 2; return note(f, a.at, one ? 300 : 80 + i * 480, 580, one ? 480 : 440, 330, fill, i ? 2 : -2, `${write(a.from, {x: 0, y: -98, w: 370, h: 60, max: 48, color: C.dim})}${write(a.big, {x: 0, y: -4, w: 380, h: 130, max: 116, color: ink})}${write(a.small, {x: 0, y: 100, w: 370, h: 70, max: 50})}`); }).join('')}`);
@@ -75,7 +74,7 @@ const flow = (s, f) => {
   const most = Math.max(2, ...slots.map((m) => m.length)), rh = Math.min(74, (h - 84) / most);
   const cards = s.nodes.map((name, i) => {
     const x = cx(i) - w / 2, live = cross && f < cross.at + 24 && (cross.from === i || cross.to === i);
-    return `${card(x, y, w, h, live ? C.blue : C.ink)}${at(x + 44, y + 62, (props[s.icons?.[i] ?? propFor(name)] ?? props.server)(f), .17)}${write(name, {x: cx(i) + 26, y: y + 38, w: w - 110, h: 60, max: 46})}<path d="M${x} ${y + 74} H${x + w}" stroke="${C.ink}" stroke-width="4"/>${slots[i].map((list, j) => {
+    return `${card(x, y, w, h, live ? C.blue : C.ink)}${at(x + 44, y + 62, lit((props[s.icons?.[i] ?? propFor(name)] ?? props.server)(f)), .17)}${write(name, {x: cx(i) + 26, y: y + 38, w: w - 110, h: 60, max: 46})}<path d="M${x} ${y + 74} H${x + w}" stroke="${C.ink}" stroke-width="4"/>${slots[i].map((list, j) => {
       const m = last(list, f);
       if (!m) return '';
       const [ink, fill] = tone(m.tone);
@@ -109,7 +108,7 @@ const steps = (s, f) => {
   return page(s, f, `${headline(s.title, f, low(s))}${s.items.map((it, i) => f < it.at ? '' : stepRow(it, i, i === now, 80, 450 + i * rh, 920, rh - 14, f)).join('')}`);
 };
 
-const screen = screenScene(() => ({back: paper, step: tag, caption: {advance, ink: C.ink, box: C.yellow, boxInk: C.ink}}));
+const screen = screenScene((s, f) => ({back: sheet(f), glow: false, rim: '#ffffff', step: tag, caption: {advance, ink: C.ink, box: C.yellow, boxInk: C.ink}}));
 
 export {C, advance, arrow, card, headline, note, pop, stepRow, tag, tone, width, write};
 export const background = C.paper;

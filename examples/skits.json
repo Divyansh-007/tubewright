@@ -63,6 +63,50 @@
     }
    ],
    "hold": 20
+  },
+  {
+   "type": "skit",
+   "set": "match",
+   "tv": [
+    {
+     "at": 0,
+     "show": "run"
+    },
+    {
+     "at": "v0",
+     "show": "six"
+    }
+   ],
+   "phone": [
+    {
+     "at": 0,
+     "show": "run"
+    }
+   ],
+   "netAt": "v1",
+   "voice": [
+    {
+     "who": "neighbour",
+     "say": "SIX!",
+     "show": "SIX!",
+     "tone": "warn",
+     "pause": 10
+    },
+    {
+     "who": "junior",
+     "say": "मेरे phone पे तो अभी हुआ ही नहीं!",
+     "show": "Mere phone pe abhi hua hi nahi!",
+     "pause": 6
+    }
+   ],
+   "sfx": [
+    {
+     "at": "v0",
+     "sound": "ding",
+     "volume": 0.2
+    }
+   ],
+   "hold": 20
   }
  ]
 }

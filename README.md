@@ -20,7 +20,7 @@ Tubewright is for people who explain things in Hinglish on YouTube. You write wh
 
 It began as a copy of [Reelwright](https://github.com/Divyansh-007/reelwright), which makes Instagram Reels. The Shorts part comes from there. Wide videos, clips, chapters and thumbnails are new here.
 
-Version 0.3. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
+Version 0.4. Tested on Linux. It should also work on macOS with Apple Silicon, but nobody has confirmed that yet. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first video](#your-first-video) · [Short or wide](#short-or-wide) · [Scenes](#scenes) · [Your own clips](#your-own-clips) · [Looks](#looks) · [Timing](#timing) · [Voices](#voices) · [Sound](#sound-effects) · [Thumbnail and chapters](#thumbnail-chapters-and-description) · [Commands](#commands) · [Before you upload](#before-you-upload) · [Problems](#problems) · [How it works](#how-it-works) · [Licence](#licence)
 
@@ -62,7 +62,7 @@ Everything appears in `out/`:
 | `examples/drift-clip.json` | Your own gameplay clip with a voice and labels on top |
 | `examples/stale-cache.json` | A full explainer that works in every upright style |
 | `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
-| `examples/skits.json` | The two other acted stories: a plane and a phone call |
+| `examples/skits.json` | The three other acted stories: a plane, a phone call and a cricket match |
 | `examples/incognito.json` | The host, all three screens, word-by-word captions and step tags, in a mix of three styles |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
@@ -144,7 +144,7 @@ These settings go at the top of the file, beside `scenes`:
 | Shape | Upright, 1080x1920 | Wide, 1920x1080 |
 | Longest | 3 minutes, YouTube's limit for Shorts | 20 minutes |
 | Styles | All five | `big`, `cartoon` and `notebook` |
-| Only here | The `plane` and `call` stories | `chapter`, `end`, `inside`, `timeline` and `netting` scenes, four places in a flow |
+| Only here | The `plane`, `call` and `match` stories | `chapter`, `end`, `inside`, `timeline` and `netting` scenes, four places in a flow |
 
 ![Eight scenes from the wide example](docs/wide.jpg)
 
@@ -167,7 +167,7 @@ These settings go at the top of the file, beside `scenes`:
 | `chapter` | A numbered title card. Wide only | `title` |
 | `end` | Closing words, with empty frames for YouTube's end screen. Wide only | `line`, `next`, `cta` |
 
-![A cartoon Short: eight scenes about a lift](docs/short.jpg)
+![A cartoon Short: seven scenes about a lift](docs/short.jpg)
 
 ![Three scenes for wide videos: what is inside a QR code, ten settlement slots in a day, and two banks that owe each other money](docs/explain.jpg)
 
@@ -214,15 +214,16 @@ The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
 
 ### Skits
 
-A skit happens in one of three places:
+A skit happens in one of four places:
 
-![Three cartoon skits: a samosa stall, two people in a plane, and a mother calling a phone that is switched off](docs/skits.jpg)
+![Four cartoon skits: a samosa stall, two people in a plane, a mother calling a phone that is switched off, and two neighbours watching the same cricket match](docs/skits.jpg)
 
 | `set` | Story | Fields |
 | --- | --- | --- |
 | `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
 | `plane` | Someone logs in while their phone is in airplane mode. Upright only | `code`, `codeAt`, `loginAt`, `app` |
 | `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew. Upright only | `message`, `askAt` |
+| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind. Upright only | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), and `netAt` for a fast network badge |
 
 A shape that works for a Short is hook, the obvious answer proved wrong, what really happens, one more twist, then the name of the idea. For a wide video, open with a story and give each part a `chapter`.
 
@@ -247,11 +248,13 @@ Use your own recordings, or ones you have permission for.
 
 | `style` | Look | Good for |
 | --- | --- | --- |
-| `cartoon` | Drawn people and places. They talk, react and send each other money and letters. The default | Everyday stories |
-| `notebook` | Exercise book page, where a diagram fills in step by step | Explaining step by step |
+| `cartoon` | People and places with light and shadow. They talk, react and send each other money and letters. The default | Everyday stories |
+| `notebook` | A real-looking spiral notebook, where a diagram fills in step by step | Explaining step by step |
 | `chalk` | Hand-drawn chalkboard with simple faces | A classroom feel |
 | `code` | Dark code editor, with review comments and a debugger | Developer topics |
-| `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
+| `big` | Poster type on light rays and comic dots. The colour bursts to red when something breaks and to green when it is fixed | Short, punchy points |
+
+In `cartoon`, `notebook` and `big`, everyone's lips follow the sound of their recorded voice, with nothing to set up.
 
 Put `"style"` inside a scene to mix looks. Wide videos can mix `cartoon`, `notebook` and `big`:
 
@@ -279,12 +282,12 @@ Each voice line says who is speaking and what they say:
 
     {"who": "junior", "say": "Refund कर दो!", "show": "Refund kar do!"}
 
-- **`who`** is `senior`, `junior`, `interviewer`, `vendor` or `mummy`.
+- **`who`** is `senior`, `junior`, `interviewer`, `vendor` or `mummy`. The `match` skit also has a `neighbour`.
 - **`say`** is what you hear. Write Hindi words in Devanagari and English words in English letters, because the voice reads them better that way.
 - **`show`** is the caption, in Roman letters. It also goes into the subtitle file for YouTube. A scene that already shows the same words leaves it off the screen.
 - **`speed`** and **`pause`** are optional. `"speed": 0.95` suits an explanation.
 
-There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5, the interviewer 2 and Mummy 4. To hear another one:
+There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5, the interviewer 2, Mummy 4 and the neighbour 7. To hear another one:
 
     npm run tube -- say "App ने retry किया।" --voice 3
 
@@ -374,7 +377,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/tubewright/is
 | `examples/` | Videos to learn from and copy |
 | `videos/` | Your own scripts. Ignored by Git |
 | `out/` | Everything you upload. Ignored by Git |
-| `src/styles/` | The upright looks, plus the host, the screens, the people, props and places |
+| `src/styles/` | The upright looks, plus the host, the screens, the lighting, the people, props and places |
 | `src/wide/` | The wide looks |
 | `src/lexicon.json` | How to say words the voice gets wrong |
 | `src/check.mjs` | The rules a script must pass |
@@ -387,7 +390,7 @@ Ideas, bug reports and pull requests are welcome. Good places to start:
 - a better spelling for a word the voice gets wrong, in `src/lexicon.json`
 - a new person or prop in `src/styles/cartoon-parts.js`, or a place in `src/styles/places.js`
 - a new mood for the host, in `src/styles/host.js`, or something new for a screen to show, in `src/styles/screen.js`
-- the `plane` and `call` stories in a wide version
+- the `plane`, `call` and `match` stories in a wide version
 
 Please run `npm test`, attach a still of anything you drew, and update this page if you changed how something works. New fonts, sounds and artwork need a licence that lets everyone reuse them.
 

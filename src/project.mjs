@@ -10,7 +10,7 @@ import {cut, probe} from './media.mjs';
 import {KitError, home, modelDir, python, root} from './paths.mjs';
 
 // Voice numbers 1 to 10. A video can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
-export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, mummy: {voice: 4, speed: 1.05}};
+export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, mummy: {voice: 4, speed: 1.05}, neighbour: {voice: 7, speed: 1}};
 
 export const runPython = (file, job) => {
   if (!fs.existsSync(python) || !fs.existsSync(modelDir)) throw new KitError('The voice is not installed yet. Run "npm run tube -- setup" once.');
